@@ -157,3 +157,48 @@ Use the built-in benchmark before claiming a measured frame rate.
 Restore a saved `system.xml.before-780m-tuning-*` file to reverse the changes.
 
 Reference: [FSR 2 image quality comparison](https://www.techpowerup.com/review/red-dead-redemption-2-dlss-vs-fsr-2-0-comparison/).
+
+## Other game graphics presets
+
+`scripts/gaming/780m-presets.json` records reviewed graphics overrides for this laptop.
+Its paths are relative to the home directory.
+The CS2 path uses a wildcard for the Steam account directory.
+This manifest contains overrides, not complete game configuration files.
+Merge only the listed keys into the existing files while the game is closed.
+Do not replace a game configuration file with the manifest.
+Do not copy whole Wine registries or Steam account files into this repository.
+
+| Game | Saved configuration |
+| --- | --- |
+| Counter-Strike 2 | 1920×1200 fullscreen at 120 Hz, CMAA2, medium textures, reduced effects, all dynamic shadows |
+| BeamNG.drive | 1920×1200 fullscreen, FSR 3 custom at 67% render scale, normal textures and meshes, 60 FPS cap |
+| Kerbal Space Program | 1920×1200 fullscreen, 4× antialiasing, full-resolution textures, fewer lights and shadows, 60 FPS cap |
+| Max Payne 2 | 1920×1200, existing widescreen plugin's SMAA enabled, MSAA disabled, existing 60 FPS wrapper cap retained |
+| Max Payne 3 | 1920×1200 fullscreen at 120 Hz, existing FXAA retained, MSAA and tessellation disabled, reduced reflections |
+| Red Dead Redemption | 1920×1200 at 120 Hz, every-other-frame VSync, reduced shadows and draw distances, motion blur disabled |
+| Trespasser | 1920×1200 fullscreen, 4× MSAA, 120 Hz with refresh interval 2, existing 61 FPS software cap retained |
+
+These are starting configurations, not measured frame-rate guarantees.
+No save files, controls, mods, traffic settings, or physics settings change.
+BeamNG's dynamic reflections and mirrors remain disabled.
+Its SSAO remains disabled, and its lighting and shadow settings remain Low.
+Its FSR 3 custom mode is part of the native game, not an injected mod.
+Red Dead Redemption keeps its existing antialiasing and upscaler selection.
+Its Steam manifest reports a pending update, so installation readiness remains separate from graphics settings.
+Max Payne 2 uses its existing widescreen and Direct3D wrapper plugins.
+The task installs no additional plugins.
+Trespasser's `tpass.ini` takes precedence over its registry display settings.
+Its sound, memory, and existing rendering-distance options remain unchanged.
+
+Each edited live file has an adjacent `.before-780m-YYYYMMDD-HHMMSS` recovery copy.
+Restore that copy while the corresponding game is closed to reverse the change.
+Do not make the configuration files read-only.
+Games can normalize display identifiers or reset settings after hardware detection.
+Check resolution, screen mode, antialiasing, and refresh rate after the next launch.
+Use MangoHud gameplay readings rather than menu or loading-screen FPS to assess performance.
+Do not run multiple games together when measuring performance.
+
+References:
+- [BeamNG antialiasing and upscaling](https://documentation.beamng.com/support/troubleshooting/antialiasing_upscaling/)
+- [Max Payne 3 settings and performance tradeoffs](https://www.nvidia.com/en-gb/geforce/news/max-payne-3-tweak-guide/)
+- [Red Dead Redemption graphics options](https://rockstarintel.com/red-dead-redemption-pc-settings/)

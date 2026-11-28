@@ -1,0 +1,150 @@
+{
+  "hardware": "Ryzen 7 7840U / Radeon 780M / approximately 16 GB shared RAM / 2880x1800 120 Hz panel",
+  "purpose": "Graphics-only overrides. Merge into existing configuration files while the game is closed. Do not replace whole files with this manifest.",
+  "games": [
+    {
+      "name": "Counter-Strike 2",
+      "format": "vdf",
+      "path": ".local/share/Steam/userdata/*/730/local/cfg/cs2_video.txt",
+      "settings": {
+        "setting.defaultres": "1920",
+        "setting.defaultresheight": "1200",
+        "setting.refreshrate_numerator": "120000",
+        "setting.refreshrate_denominator": "1000",
+        "setting.fullscreen": "1",
+        "setting.mat_vsync": "0",
+        "setting.r_texturefilteringquality": "4",
+        "setting.msaa_samples": "0",
+        "setting.r_csgo_cmaa_enable": "1",
+        "setting.videocfg_dynamic_shadows": "1",
+        "setting.videocfg_texture_detail": "1"
+      }
+    },
+    {
+      "name": "BeamNG.drive",
+      "format": "json",
+      "path": ".local/share/BeamNG/BeamNG.drive/current/settings/settings.json",
+      "settings": {
+        "GraphicAnisotropic": 8,
+        "GraphicAntialias": 4,
+        "GraphicAntialiasType": "fsrCustom",
+        "GraphicDisplayModes": "Fullscreen",
+        "GraphicDisplayRefreshRates": 120,
+        "GraphicDisplayResolutions": "1920 1200",
+        "GraphicFullscreen": true,
+        "GraphicMeshQuality": "Normal",
+        "GraphicOverallQuality": "Custom",
+        "GraphicTextureQuality": "Normal",
+        "GraphicUpscalingQuality": 0.66666666666667,
+        "GraphicUpscalingSharpness": 0.25,
+        "fpsLimit": 60,
+        "fpsLimitEnabled": true
+      }
+    },
+    {
+      "name": "BeamNG.drive renderer preferences",
+      "format": "json",
+      "path": ".local/share/BeamNG/BeamNG.drive/current/settings/game-settings.json",
+      "settings": {
+        "$pref/TS/detailAdjust": 1.0,
+        "$pref/Reflect/refractTexScale": 1.0,
+        "$pref/Video/defaultAnisotropy": 8,
+        "$pref/Video/textureReductionLevel": 0
+      }
+    },
+    {
+      "name": "Kerbal Space Program",
+      "format": "key-value",
+      "path": ".local/share/Steam/steamapps/common/Kerbal Space Program/settings.cfg",
+      "settings": {
+        "SCREEN_RESOLUTION_WIDTH": "1920",
+        "SCREEN_RESOLUTION_HEIGHT": "1200",
+        "FULLSCREEN": "True",
+        "ANTI_ALIASING": "4",
+        "TEXTURE_QUALITY": "0",
+        "LIGHT_QUALITY": "4",
+        "SHADOWS_QUALITY": "2",
+        "FRAMERATE_LIMIT": "60"
+      }
+    },
+    {
+      "name": "Max Payne 2",
+      "format": "wine-registry",
+      "path": ".local/share/Steam/steamapps/compatdata/12150/pfx/user.reg",
+      "settings": {
+        "Software\\Remedy Entertainment\\Max Payne 2\\Advanced Settings": {
+          "Antialiasing": 0
+        },
+        "Software\\Remedy Entertainment\\Max Payne 2\\Video Settings": {
+          "Display Height": 1200,
+          "Display Width": 1920
+        }
+      }
+    },
+    {
+      "name": "Max Payne 2 existing widescreen plugin",
+      "format": "ini",
+      "path": ".local/share/Steam/steamapps/common/Max Payne 2 The Fall of Max Payne/scripts/MaxPayne2.WidescreenFix.ini",
+      "settings": {
+        "GRAPHICS/SMAA": "1"
+      }
+    },
+    {
+      "name": "Max Payne 3",
+      "format": "xml",
+      "path": ".local/share/Steam/steamapps/compatdata/204100/pfx/drive_c/users/steamuser/Documents/Rockstar Games/Max Payne 3/graphics.xml",
+      "settings": {
+        "Width": "1920",
+        "Height": "1200",
+        "RefreshRate": "120",
+        "Fullscreen": "1",
+        "ReflectionQuality": "1",
+        "Tessellation": "0",
+        "MSAA": "0",
+        "FXAA": "2"
+      }
+    },
+    {
+      "name": "Red Dead Redemption",
+      "format": "xml",
+      "path": ".local/share/Steam/steamapps/compatdata/2668510/pfx/drive_c/users/steamuser/Documents/Rockstar Games/Red Dead Redemption/graphicsOptions.xml",
+      "settings": {
+        "ResolutionX": "1920",
+        "ResolutionY": "1200",
+        "RefreshRate": "120.000000",
+        "Vsync": "2",
+        "MotionBlurStyle": "0",
+        "MotionBlurStrength": "0.000000",
+        "ShadowQuality": "1",
+        "ShadowSoftness": "1",
+        "WorldStreamingRadius": "100.000000",
+        "TerrainStreamingFactor": "5.000000",
+        "TreeLevelOfDetail": "2.000000",
+        "TreeImposterHighLodStreamingDistance": "1024.000000",
+        "GrassStreamingDistance": "150.000000"
+      }
+    },
+    {
+      "name": "Trespasser",
+      "format": "ini",
+      "path": "Games/trespasser-11/drive_c/Program Files (x86)/DreamWorks Interactive/Trespasser/tpass.ini",
+      "settings": {
+        "Settings/Width": "1920",
+        "Settings/Height": "1200",
+        "Settings/Full Screen": "1",
+        "Settings/Auto Settings": "0",
+        "Settings/Safemode": "0"
+      }
+    },
+    {
+      "name": "Trespasser DX9 renderer",
+      "format": "ini",
+      "path": "Games/trespasser-11/drive_c/Program Files (x86)/DreamWorks Interactive/Trespasser/trespasser.ini",
+      "settings": {
+        "DisplayDX9/MultiSamplingLevel": "4",
+        "DisplayDX9/FullscreenRefreshRate": "120",
+        "DisplayDX9/RefreshInterval": "2"
+      }
+    }
+  ]
+}
