@@ -27,3 +27,5 @@ hl.window_rule({ match = { class = "^(kitty-scratch)$" }, workspace = "special:t
 hl.window_rule({ match = { class = "^(kitty-notes)$" },   workspace = "special:notes silent" })
 
 
+-- CS2 may map windowed despite its saved mode. Its launcher uses native Wayland.
+hl.window_rule({ match = { class = "^(cs2)$" }, fullscreen = true })

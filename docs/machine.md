@@ -204,7 +204,7 @@ Do not copy whole Wine registries or Steam account files into this repository.
 
 | Game | Saved configuration |
 | --- | --- |
-| Counter-Strike 2 | 1920×1200 fullscreen at 120 Hz, CMAA2, medium textures, reduced effects, all dynamic shadows |
+| Counter-Strike 2 | 1680×1050 native Wayland fullscreen at 120 Hz, CMAA2, medium textures, reduced effects, all dynamic shadows |
 | BeamNG.drive | 1920×1200 fullscreen, FSR 3 custom at 67% render scale, normal textures and meshes, 60 FPS cap |
 | Kerbal Space Program | 1920×1200 fullscreen, 4× antialiasing, full-resolution textures, fewer lights and shadows, 60 FPS cap |
 | Max Payne 2 | 1920×1200, existing widescreen plugin's SMAA enabled, MSAA disabled, existing 60 FPS wrapper cap retained |
@@ -246,7 +246,7 @@ Never publish the account configuration or its recovery copy.
 
 | Game | Active limiting policy |
 | --- | --- |
-| Counter-Strike 2 | MangoHud target 120 FPS, existing VSync setting unchanged |
+| Counter-Strike 2 | MangoHud target 120 FPS, native Wayland fullscreen, VSync off |
 | RDR2 | Existing half-refresh VSync on the 120 Hz display |
 | BeamNG.drive | Existing in-game 60 FPS limiter |
 | Kerbal Space Program | Existing in-game 60 FPS limiter |
@@ -256,7 +256,15 @@ Never publish the account configuration or its recovery copy.
 | Trespasser | Existing renderer synchronization and 61 FPS ceiling |
 
 For games with an existing engine limiter, `MANGOHUD_CONFIG=read_cfg,fps_limit=0` disables the additional MangoHud limiter.
-For CS2, the same mechanism overrides the global cinematic cap without changing its graphics settings.
+For CS2, the same mechanism overrides the global cinematic cap.
+Its launcher selects SDL3's native Wayland backend and normal display scaling.
+The CS2-only rule in `home/.config/hypr/custom/rules.lua` requests fullscreen when the game maps.
+On this fractional-scale desktop, the former XWayland path stayed windowed despite saved fullscreen values and explicit launch flags.
+A compositor-only fullscreen toggle on that XWayland surface left the game undersized.
+Native Wayland plus the fullscreen rule fills the panel while retaining the lower rendering resolution.
+Do not change the global XWayland scaling policy or add gamescope for this repair.
+Confirm the live window state and actual image, rather than treating the saved video file as proof.
+Busy development processes and memory pressure remained present during diagnosis and can still affect frame times.
 `read_cfg` retains the shared telemetry and hotkeys when overriding the limiter.
 These are caps and targets, not measured gameplay results.
 Do not add another gamescope layer or force a Vulkan/OpenGL presentation mode through MangoHud.

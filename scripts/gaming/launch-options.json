@@ -1,7 +1,7 @@
 {
   "default_overlay_limit": 60,
   "steam": {
-    "730": {"name": "Counter-Strike 2", "launch_options": "MANGOHUD_CONFIG=read_cfg,fps_limit=120 gamemoderun mangohud %command%", "limiter": "MangoHud 120, game VSync unchanged"},
+    "730": {"name": "Counter-Strike 2", "launch_options": "SDL_VIDEO_DRIVER=wayland SDL_VIDEO_WAYLAND_SCALE_TO_DISPLAY=0 MANGOHUD_CONFIG=read_cfg,fps_limit=120 gamemoderun mangohud %command% -fullscreen_windowed -w 1680 -h 1050", "limiter": "MangoHud 120 target, native Wayland fullscreen at 1680x1050, VSync off"},
     "1174180": {"name": "Red Dead Redemption 2", "launch_options": "MANGOHUD_CONFIG=read_cfg,fps_limit=0 gamemoderun mangohud %command%", "limiter": "Existing half-refresh VSync at 120 Hz"},
     "284160": {"name": "BeamNG.drive", "launch_options": "MANGOHUD_CONFIG=read_cfg,fps_limit=0 gamemoderun mangohud %command%", "limiter": "Existing in-game 60 FPS limiter"},
     "220200": {"name": "Kerbal Space Program", "launch_options": "MANGOHUD_CONFIG=read_cfg,fps_limit=0 gamemoderun mangohud %command%", "limiter": "Existing in-game 60 FPS limiter"},
