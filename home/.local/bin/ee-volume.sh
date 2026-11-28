@@ -1,46 +1,15 @@
 #!/usr/bin/env bash
-# ee-volume.sh: control the REAL system output volume.
+# Control the hardware output receiving EasyEffects' processed signal.
+# The system default remains the hardware sink. While the DSP chain is
+# idle, use the intended route from lib/audio-output-routing.sh.
 #
-# WHY THIS EXISTS
-# ----------------
-# easyeffects_sink's own PipeWire volume is COSMETIC. EasyEffects reads
-# audio for its DSP chain from easyeffects_sink's *monitor* port, and
-# PipeWire monitor ports are pre-fader by convention (so metering/
-# recording apps see an unprocessed signal) -- confirmed by measuring
-# actual output amplitude at 5% vs 90% easyeffects_sink volume: no
-# audible difference reaches the hardware. So @DEFAULT_AUDIO_SINK@
-# (which resolves to easyeffects_sink, since it's pinned as the system
-# default so all app audio routes through the effects chain) is the
-# wrong target for volume/mute keys.
+# Only the internal speaker allows 153%, about +11.08 dB of gain after
+# DSP. Both Speakers-* presets reserve this with gain-boost disabled
+# and a -12 dBFS limiter ceiling. External hardware stays at 100%.
+# Keep MAX_SPEAKER_PCT and those limiter ceilings consistent.
 #
-# This instead finds whichever REAL hardware sink is currently receiving
-# EasyEffects' processed output (any connected Bluetooth sink, else the
-# built-in speaker -- matching the priority in
-# 51-bluetooth-audio-priority.conf) and adjusts that sink directly.
-#
-# CAP: 153% ON THE SPEAKER, 100% ELSEWHERE
-# ----------------------------------------
-# 153% is PulseAudio's UI maximum and the limit pavucontrol offers. It is
-# +11.08 dB of real gain (PipeWire volume is cubic), applied to the real
-# sink AFTER the EasyEffects limiter. Only the Speakers-* presets reserve
-# that headroom: their limiter has gain-boost off and a -12 dBFS ceiling,
-# so a full-scale peak lands at about -0.9 dBFS at 153%. The Bluetooth and
-# DAC presets keep a 0 dBFS ceiling, so any other sink stays at 100%.
-# If you raise MAX_SPEAKER_PCT or lower the ceiling margin, change the
-# limiter threshold in both Speakers-* presets by the same amount.
-#
-# SINGLE SOURCE OF TRUTH
-# -----------------------
-# easyeffects_sink's own volume is what the OSD/sliders display, but the
-# REAL sink is what you actually hear. If each is nudged independently
-# by the same relative delta, they drift apart the moment they ever
-# start at different values (which happens easily -- Bluetooth
-# reconnects, manual pactl calls, etc.) -- e.g. one ends up at 132%
-# displayed while the real output is only at 82%, so "max" looks loud
-# but sounds quiet. To make this impossible, every operation here
-# computes ONE target percentage from the real sink's current value and
-# writes that SAME percentage to both sinks, so the displayed value and
-# the real gain can never diverge again.
+# Quickshell displays the hardware default's volume. Mirror the same
+# percentage to the virtual sink for compatibility, not as a gain target.
 
 set -u
 

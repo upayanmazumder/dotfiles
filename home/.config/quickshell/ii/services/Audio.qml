@@ -19,15 +19,12 @@ Singleton {
     readonly property real hardMaxValue: 2.00 // People keep joking about setting volume to 5172% so...
     property string audioTheme: Config.options.sounds.theme
     property real value: sink?.audio.volume ?? 0
-    // Slider/OSD range. The speaker allows 153% (PulseAudio's UI maximum)
-    // because its EasyEffects presets reserve the headroom. A connected
-    // Bluetooth output stays at 100%. Keep in sync with ee-volume.sh.
-    readonly property real maxVolume: (outputRoute === "headphones" && bluetoothOutputConnected) ? 1.0 : 1.53
+    // Only the internal speaker reserves headroom for gain above 100%.
+    // All external hardware stays at 100%, including DAC and HDMI outputs.
+    readonly property real maxVolume: sink?.name === "alsa_output.pci-0000_04_00.6.HiFi__Speaker__sink" ? 1.53 : 1.0
 
-    // Real hardware output routing (speaker vs connected Bluetooth
-    // headset), independent of the PipeWire default sink above, which
-    // stays pinned to easyeffects_sink -- see audio-output-switch.sh and
-    // lib/audio-output-routing.sh for why a separate mechanism is needed.
+    // The hardware default drives EasyEffects and the displayed volume.
+    // The route file retains the speaker/external shortcut state.
     property string outputRoute: "speaker" // "speaker" | "headphones", mirrors ~/.config/audio-output-switch/route
     readonly property bool bluetoothOutputConnected: root.outputDevices.some(node => (node.name ?? "").startsWith("bluez_output."))
 
@@ -130,7 +127,10 @@ Singleton {
     }
 
     function setDefaultSink(node) {
-        Pipewire.preferredDefaultAudioSink = node;
+        if (!node || !/^(alsa|bluez)_output\./.test(node.name ?? "")) return;
+        Quickshell.execDetached(["bash", "-c",
+            "exec \"$HOME/.local/bin/audio-output-switch.sh\" device \"$1\"",
+            "audio-output-switch", node.name]);
     }
 
     function setDefaultSource(node) {

@@ -1,16 +1,16 @@
 #!/usr/bin/env bash
 # audio-output-switch.sh: manually pin EasyEffects' real hardware output
-# between the built-in speaker and a connected Bluetooth headset,
+# between speakers and external outputs, or pin an exact hardware node,
 # overriding the automatic BT-always-wins policy
 # (51-bluetooth-audio-priority.conf) -- e.g. "use speakers even though
 # headphones are still paired/connected".
 #
-# Usage: audio-output-switch.sh {speaker|headphones|toggle|auto|status}
+# Usage: audio-output-switch.sh {speaker|headphones|device <node>|toggle|auto|status}
 #
 #   speaker    Pin output to the built-in speaker.
-#   headphones Pin output to the connected Bluetooth headset (falls back
-#              to the speaker, and switches to the headset on the next
-#              converge, if nothing is connected right now).
+#   headphones Pin output to connected Bluetooth or wired/USB hardware.
+#              Falls back to speakers while no external output exists.
+#   device     Pin an exact hardware node, including DAC, HDMI or soundbar.
 #   toggle     Flip between the two based on the CURRENTLY INTENDED
 #              route (override if set, else the BT-wins policy pick) --
 #              not momentary PipeWire link state, which EasyEffects
@@ -41,6 +41,7 @@ action="${1:-status}"
 apply_route() {
   local target
   target=$(desired_sink_name)
+  ensure_sink_volume_limit "$target" || return 1
   timeout 5 pactl set-default-sink "$target" || return 1
   # An idle chain has no ports. Record intent and let the controller apply it.
   relink_ee_output "$target" || true
@@ -55,6 +56,13 @@ case "$action" in
     ;;
   headphones)
     set_override headphones
+    apply_route
+    ;;
+  device)
+    case "${2:-}" in
+      alsa_output.*|bluez_output.*) set_override "device:$2" ;;
+      *) echo "device requires an ALSA or Bluetooth hardware node" >&2; exit 1 ;;
+    esac
     apply_route
     ;;
   toggle)
@@ -74,7 +82,7 @@ case "$action" in
     route_label_for_sink "$(desired_sink_name)"
     ;;
   *)
-    echo "usage: audio-output-switch.sh {speaker|headphones|toggle|auto|status}" >&2
+    echo "usage: audio-output-switch.sh {speaker|headphones|device <node>|toggle|auto|status}" >&2
     exit 1
     ;;
 esac

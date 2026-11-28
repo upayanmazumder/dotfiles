@@ -8,7 +8,7 @@
       "output-gain": 0.0,
       "reference": "Integrated",
       "silence-threshold": -70.0,
-      "target": -13
+      "target": -16
     },
     "bass_enhancer#0": {
       "amount": 4,
@@ -253,7 +253,7 @@
       "sidechain-to-link": -80.01,
       "sidechain-type": "Internal",
       "stereo-link": 100.0,
-      "threshold": -9
+      "threshold": -12
     },
     "multiband_compressor#0": {
       "band0": {

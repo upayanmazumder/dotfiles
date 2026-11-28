@@ -3,7 +3,7 @@
 # Keep the hardware sink as the system default so Easy Effects tracks it.
 # Easy Effects redirects applications through its virtual sink.
 # Manual links only repair a stale output route. Never duplicate stereo links.
-# The override file contains speaker or headphones. No override means automatic.
+# Manual pins select speakers, an external output, or an exact hardware node.
 # The route file records intent for the panel, including while audio is idle.
 
 set -u
@@ -21,26 +21,39 @@ WAKE_FILE="$ROUTING_RUNTIME_DIR/wake"
 
 mkdir -p "$AUDIO_SWITCH_DIR" "$ROUTING_RUNTIME_DIR"
 
-# Name of the currently connected Bluetooth output sink, or empty.
+# Select connected external hardware. Preserve Bluetooth-first automatic policy.
 # The `timeout` guards on every PipeWire/pulse client call below are
 # deliberate: a dead or wedged server makes these clients block in read()
 # (observed once, live: an interrupted call left the converge loop parked
 # on a pw-link that never returned, so nothing was repaired afterwards).
 # A bounded call degrades to "no answer" instead, which every caller here
 # already treats as "nothing to do right now".
-bluez_sink_name() {
-  timeout 5 pactl list short sinks 2>/dev/null | awk -F'\t' '$2 ~ /^bluez_output\./ {print $2; exit}'
+connected_external_sink_name() {
+  timeout 5 pactl -f json list sinks 2>/dev/null | jq -r '
+    [.[] | select(.name | test("^(alsa|bluez)_output\\."))
+      | select((.name | startswith("bluez_output.")) or
+               .properties["device.bus"] == "usb" or
+               ((.active_port // "") | test("headphone"; "i")))
+      | [.ports[]?.available] as $ports
+      | select(($ports | length) == 0 or ($ports | any(. != "no")))]
+    | sort_by((if .name | startswith("bluez_output.") then 0 else 1 end),
+              -((.properties["priority.session"] // 0) | tonumber? // 0))
+    | .[0].name // empty'
 }
 
-# "speaker" | "headphones" | "" (empty = auto, no manual pin).
+sink_available() {
+  timeout 5 pactl -f json list sinks 2>/dev/null |
+    jq -e --arg sink "$1" 'any(.[]; .name == $sink)' >/dev/null
+}
+
+# Empty means automatic. Exact device pins survive disconnects.
 get_override() {
   local v
   v=$(cat "$OVERRIDE_FILE" 2>/dev/null || true)
-  if [[ "$v" == "speaker" || "$v" == "headphones" ]]; then
-    echo "$v"
-  else
-    echo ""
-  fi
+  case "$v" in
+    speaker|headphones|device:alsa_output.*|device:bluez_output.*) printf '%s\n' "$v" ;;
+    *) printf '\n' ;;
+  esac
 }
 
 set_override() {
@@ -54,23 +67,17 @@ clear_override() {
 # Which real sink name SHOULD ee_soe_output_level be linked to right now,
 # given the override (if any) and what's actually connected?
 desired_sink_name() {
-  local override bt
+  local override external target
   override=$(get_override)
-  bt=$(bluez_sink_name)
   case "$override" in
-    headphones)
-      # Forced to headphones. If they're not actually connected there is
-      # nothing to link to yet -- use the speaker so audio doesn't go
-      # into a void; this re-evaluates (and switches to the headset)
-      # every converge once they reconnect.
-      if [[ -n "$bt" ]]; then echo "$bt"; else echo "$SPEAKER_SINK"; fi
-      ;;
-    speaker)
-      echo "$SPEAKER_SINK"
+    speaker) printf '%s\n' "$SPEAKER_SINK" ;;
+    device:*)
+      target=${override#device:}
+      if sink_available "$target"; then printf '%s\n' "$target"; else printf '%s\n' "$SPEAKER_SINK"; fi
       ;;
     *)
-      # Auto: existing BT-always-wins policy.
-      if [[ -n "$bt" ]]; then echo "$bt"; else echo "$SPEAKER_SINK"; fi
+      external=$(connected_external_sink_name)
+      printf '%s\n' "${external:-$SPEAKER_SINK}"
       ;;
   esac
 }
@@ -78,10 +85,73 @@ desired_sink_name() {
 # "speaker" | "headphones" | "none" for a given sink name.
 route_label_for_sink() {
   case "$1" in
-    bluez_output.*) echo "headphones" ;;
-    alsa_output.*) echo "speaker" ;;
+    "$SPEAKER_SINK") echo "speaker" ;;
+    bluez_output.*|alsa_output.*) echo "headphones" ;;
     *) echo "none" ;;
   esac
+}
+
+# Never transfer the laptop speaker's gain allowance to external hardware.
+ensure_sink_volume_limit() {
+  [[ "$1" != "$SPEAKER_SINK" ]] || return 0
+  local volume
+  volume=$(timeout 5 pactl get-sink-volume "$1" 2>/dev/null |
+    grep -oP '\d+(?=%)' | sort -nr | head -1)
+  [[ "$volume" =~ ^[0-9]+$ ]] || return 0
+  if (( volume > 100 )); then timeout 5 pactl set-sink-volume "$1" 100%; fi
+}
+
+game_audio_mode_active() {
+  if timeout 2 hyprctl getoption animations:enabled -j 2>/dev/null |
+       jq -e '.bool == false or .int == 0' >/dev/null 2>&1; then
+    return 0
+  fi
+  if LC_ALL=C timeout 2 gamemoded -s 2>/dev/null | grep -qx 'gamemode is active'; then
+    return 0
+  fi
+  timeout 2 pactl -f json list sink-inputs 2>/dev/null |
+    jq -e 'any(.[]; .corked == false and
+      ((.properties["media.role"] // "") | ascii_downcase) == "game")' >/dev/null 2>&1
+}
+
+desired_output_preset() {
+  local sink="$1" data preset bluetooth="" mappings
+  if [[ "$sink" == "$SPEAKER_SINK" ]]; then
+    if game_audio_mode_active; then echo Speakers-Game; else echo Speakers-Night; fi
+    return
+  fi
+  data="${XDG_DATA_HOME:-$HOME/.local/share}/easyeffects"
+  [[ "$sink" != bluez_output.* ]] || bluetooth="${sink%.*}."
+  mappings=("$data/autoload/output/"*.json)
+  preset=""
+  if [[ -f "${mappings[0]}" ]]; then
+    preset=$(jq -rs --arg sink "$sink" --arg bluetooth "$bluetooth" '
+      [.[] | select(.device == $sink or
+        ($bluetooth != "" and ((.device // "") | startswith($bluetooth))))
+        | .["preset-name"] // empty] | .[0] // empty' "${mappings[@]}" 2>/dev/null) || preset=""
+  fi
+  if [[ -n "$preset" && "$preset" != */* && -f "$data/output/$preset.json" ]]; then
+    printf '%s\n' "$preset"
+  else
+    echo DAC-Transparent
+  fi
+}
+
+# Reload after device/profile transitions or an EasyEffects restart.
+# A manual preset choice persists while that context stays unchanged.
+sync_output_preset() {
+  local desired loaded context pid
+  desired=$(desired_output_preset "$1")
+  pid=$(pgrep -u "$UID" -ox easyeffects) || return 0
+  context="$pid|$1|$desired"
+  [[ "$context" != "${last_preset_context:-}" ]] || return 0
+  loaded=$(QT_QPA_PLATFORM=offscreen timeout 5 easyeffects --last-loaded-preset output 2>/dev/null) || return 0
+  [[ -n "$loaded" ]] || return 0
+  if [[ "$loaded" != "$desired" ]]; then
+    QT_QPA_PLATFORM=offscreen timeout 8 easyeffects --load-preset "$desired" >/dev/null 2>&1 || return 0
+    printf '%s loaded output preset %s\n' "$(date '+%F %T')" "$desired"
+  fi
+  last_preset_context=$context
 }
 
 # Does EE's sink-output chain exist right now, i.e. are its output ports

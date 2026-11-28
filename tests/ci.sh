@@ -10,6 +10,8 @@ find . \( -path './.git' -o -path './.apply-backups' \) -prune -o -type f -name 
 
 printf '%s\n' '== Release version tests =='
 bash tests/release-version.sh
+printf '%s\n' '== Audio routing tests =='
+bash tests/audio-routing.sh
 printf '%s\n' '== Python tests =='
 python3 -B -m unittest discover -s scripts/sync -p 'test_*.py' -v
 

@@ -13,7 +13,7 @@ FAST_WINDOW=3
 MIC_CHECK_INTERVAL=15
 RECOVERY_GRACE=30
 RECOVERY_INTERVAL=180
-last_preset_desired=""
+last_preset_context=""
 missing_since=0
 last_launch=0
 
@@ -55,40 +55,11 @@ ensure_laptop_mic() {
   fi
 }
 
-desired_output_preset() {
-  case "$1" in
-    bluez_output.B8_17_43_44_75_A3.*) echo Headphones-Reference ;;
-    bluez_output.00_A4_1C_39_55_5B.*) echo Headphones-Flat ;;
-    "$SPEAKER_SINK")
-      if timeout 5 hyprctl getoption animations:enabled -j 2>/dev/null |
-           jq -e '.bool == false' >/dev/null 2>&1; then
-        echo Speakers-Game
-      else
-        echo Speakers-Night
-      fi
-      ;;
-    *) echo Speakers-Night ;;
-  esac
-}
-
-sync_output_preset() {
-  local desired loaded
-  desired=$(desired_output_preset "$1")
-  [[ "$desired" == "$last_preset_desired" ]] && return 0
-  pgrep -x easyeffects >/dev/null || return 0
-  # Failed or empty queries are not evidence of a preset mismatch.
-  loaded=$(QT_QPA_PLATFORM=offscreen timeout 5 easyeffects --last-loaded-preset output 2>/dev/null) || return 0
-  [[ -n "$loaded" ]] || return 0
-  if [[ "$loaded" != "$desired" ]]; then
-    QT_QPA_PLATFORM=offscreen timeout 8 easyeffects --load-preset "$desired" >/dev/null 2>&1 || return 0
-    log "loaded output preset $desired"
-  fi
-  last_preset_desired=$desired
-}
 
 converge() {
   local desired configured cur count
   desired=$(desired_sink_name)
+  ensure_sink_volume_limit "$desired" || return 0
   configured=$(timeout 5 pactl get-default-sink 2>/dev/null) || return 0
   if [[ -n "$desired" && "$configured" != "$desired" ]]; then
     timeout 5 pactl set-default-sink "$desired" 2>/dev/null || return 0

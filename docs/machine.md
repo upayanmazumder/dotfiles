@@ -62,9 +62,43 @@ Three tracked files carry the bar button: `showScreenShare` in `Config.qml`, `sc
 
 ## Audio routing
 
-The system default sink stays on the hardware output, and EasyEffects keeps its virtual sink in front of applications. `audio-output-switch.sh` records intent in `~/.config/audio-output-switch/route`. `easyeffects-bt-relink.sh` converges the real links when the EasyEffects chain exists, and `lib/audio-output-routing.sh` repairs a stale route under `flock`. Links count as valid only as one `output_FL` and one `output_FR` pair.
+The system default sink stays on hardware, with applications redirected through EasyEffects. `audio-output-switch.sh` records a speaker, external-output, or exact-device pin. Automatic selection retains Bluetooth priority, then selects connected USB/headphone hardware, then speakers. An exact device pin survives unplugging and resumes when that node returns.
 
 `easyeffects-bt-relink.service` runs with `KillMode=control-group`. EasyEffects starts on its own, so stopping the unit stops only the routing helpers. Volume keys cap every sink other than the speaker at 100%.
+The route file remains `~/.config/audio-output-switch/route`.
+The controller repairs one FL and one FR link under a lock, without duplicate signal paths.
+
+The Quickshell device picker uses the same exact-device pin, so the routing controller does not undo its selection.
+External outputs, including DAC and HDMI, use a 100% volume limit.
+Only the internal speaker reserves headroom for 153%.
+Both speaker presets use a -12 dBFS limiter ceiling with gain boost disabled.
+Speakers-Night targets -16 LUFS.
+The headphone and DAC limiters use 2 ms lookahead with a -1 dBFS ceiling and no automatic gain boost.
+
+Device presets come from EasyEffects' existing autoload mappings rather than a second hardcoded Bluetooth list.
+The soundbar retains Soundbar-2.1, and unknown hardware uses DAC-Transparent.
+Set the native output autoload fallback to DAC-Transparent in EasyEffects.
+This preference lives in private `~/.config/easyeffects/db/easyeffectsrc`, not the tracked UI-only `~/.config/easyeffectsrc`.
+Do not mirror the private database, usage history, or new device identifiers.
+The routing service reloads a device preset after a device/profile transition or an EasyEffects restart.
+A manual preset choice remains intact while that context is stable.
+
+Speaker gaming DSP activates when Quickshell Game mode is active, Feral GameMode reports active, or an uncorked playback stream declares media role Game.
+Untagged games still require the shell toggle or a GameMode-integrated launch.
+Headphones keep their device EQ and simple limiter without added widening, crossfeed, or synthetic surround.
+Bluetooth remains in the existing high-quality playback policy, with the laptop microphone available for voice chat.
+No codec, device volume, or global PipeWire buffer size changes are part of this optimization.
+
+Feral GameMode does not inherently change EasyEffects, Bluetooth codecs, or PipeWire latency.
+The routing controller now observes its active state for preset selection.
+GameMode status returns exit code zero even when inactive, so the controller checks its reported state.
+Upstream GameMode ignores GPU settings from user-directory configuration for security.
+The ineffective GPU stanza was removed from `~/.config/gamemode.ini` instead of adding privileged GPU overrides.
+Its custom power-profile hooks remain separate, and its exit hook selects balanced rather than restoring an arbitrary previous profile.
+Do not raise audio scheduling priority or force a tiny system-wide quantum without measured underruns and a separate test.
+
+Run the isolated routing and preset-safety regression check with `bash tests/audio-routing.sh`.
+It uses temporary state and does not change real devices or play test sounds.
 
 ## Prompt and tracked copies
 
