@@ -202,3 +202,23 @@ References:
 - [BeamNG antialiasing and upscaling](https://documentation.beamng.com/support/troubleshooting/antialiasing_upscaling/)
 - [Max Payne 3 settings and performance tradeoffs](https://www.nvidia.com/en-gb/geforce/news/max-payne-3-tweak-guide/)
 - [Red Dead Redemption graphics options](https://rockstarintel.com/red-dead-redemption-pc-settings/)
+
+## Gaming skill discovery
+
+The canonical gaming guidance lives in the cluster checkout:
+
+```text
+~/dev/upayanmazumder/cluster/.claude/skills/laptop-gaming-optimization/SKILL.md
+```
+
+The cluster repository's `AGENTS.md` links that skill.
+It contains general mechanisms, machine context, game-specific evidence, and Windows dual-boot recommendations for GTA V.
+Windows recommendations remain untested until a Windows session supplies actual settings and gameplay measurements.
+
+`home/.omp/agent/managed-skills/laptop-gaming-optimization/SKILL.md` mirrors the local managed discovery wrapper.
+That wrapper points to the canonical skill instead of duplicating its references.
+Restore it under `~/.omp/agent/managed-skills/laptop-gaming-optimization/SKILL.md` when rebuilding the workstation.
+The cluster checkout must exist at the path above.
+New agent sessions can discover the managed skill outside the cluster repository.
+Existing sessions can read the canonical file directly.
+Loading the skill does not apply its saved game presets.
