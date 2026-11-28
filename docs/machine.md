@@ -177,13 +177,13 @@ cp -- scripts/gaming/rdr2-780m.xml "$settings"
 ```
 
 Start the game directly through Steam.
-Set RDR2's Steam launch option to `mangohud %command%` to enable the performance overlay.
+Set RDR2's Steam launch option to `MANGOHUD_CONFIG=read_cfg,fps_limit=0 gamemoderun mangohud %command%`.
 Restart the game after changing this option.
 The configured overlay toggle is Right Shift + F12.
 Steam stores this option in private `userdata/*/config/localconfig.vdf`.
 Do not copy that file into this repository because it contains account credentials.
 Do not combine this preset with the generic `game-launch` wrapper.
-That wrapper adds spatial FSR scaling, which differs from the game's temporal FSR 2 reconstruction.
+The generic wrapper now adds GameMode and MangoHud only. It no longer forces gamescope, spatial FSR, or a display resolution.
 Keep the charger connected.
 Check Settings → Graphics after launch because the game can normalize resolution identifiers.
 Confirm Fullscreen, 120 Hz, 1440×900, FSR 2 Quality, and half-refresh VSync.
@@ -236,6 +236,47 @@ References:
 - [BeamNG antialiasing and upscaling](https://documentation.beamng.com/support/troubleshooting/antialiasing_upscaling/)
 - [Max Payne 3 settings and performance tradeoffs](https://www.nvidia.com/en-gb/geforce/news/max-payne-3-tweak-guide/)
 - [Red Dead Redemption graphics options](https://rockstarintel.com/red-dead-redemption-pc-settings/)
+
+## Game overlays and launch integration
+
+`scripts/gaming/launch-options.json` records the reviewed Steam launch options.
+Set these through each game's Steam Properties, or edit the private account configuration only after Steam exits normally.
+Desktop Steam shortcuts already use the same application IDs and therefore inherit these options.
+Never publish the account configuration or its recovery copy.
+
+| Game | Active limiting policy |
+| --- | --- |
+| Counter-Strike 2 | MangoHud target 120 FPS, existing VSync setting unchanged |
+| RDR2 | Existing half-refresh VSync on the 120 Hz display |
+| BeamNG.drive | Existing in-game 60 FPS limiter |
+| Kerbal Space Program | Existing in-game 60 FPS limiter |
+| Max Payne 2 | Existing dxwrapper 60 FPS limiter |
+| Max Payne 3 | MangoHud 60 FPS |
+| Red Dead Redemption | MangoHud 60 FPS, installation update still pending |
+| Trespasser | Existing renderer synchronization and 61 FPS ceiling |
+
+For games with an existing engine limiter, `MANGOHUD_CONFIG=read_cfg,fps_limit=0` disables the additional MangoHud limiter.
+For CS2, the same mechanism overrides the global cinematic cap without changing its graphics settings.
+`read_cfg` retains the shared telemetry and hotkeys when overriding the limiter.
+These are caps and targets, not measured gameplay results.
+Do not add another gamescope layer or force a Vulkan/OpenGL presentation mode through MangoHud.
+
+The tracked and live MangoHud defaults both retain 60 FPS.
+The overlay shows FPS, frame times, temperatures, memory, presentation mode, and Feral GameMode status.
+Right Shift + F12 toggles visibility.
+Left Shift + F2 records a 30-second local sample under `~/.local/state/MangoHud`.
+Uploads remain disabled.
+The log directory is private and does not belong in Git.
+
+`scripts/gaming/trespasser.sh` supplies the existing Wine prefix and working directory.
+Its desktop entry launches `~/Scripts/bin/trespasser`, installed through the normal script-link convention.
+The launcher preserves game arguments, DLL settings, graphics configuration, and the renderer's existing cap.
+Both 64-bit and 32-bit MangoHud and GameMode packages were already installed.
+Do not inject the overlay globally into Steam, desktop applications, or the graphical session.
+Quickshell's visual Game mode remains a separate manual toggle.
+Linux MangoHud configuration does not configure the owner's Windows GTA V installation.
+
+Run the isolated launcher check with `bash tests/game-launch.sh`.
 
 ## Gaming skill discovery
 

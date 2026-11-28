@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Trespasser
+Comment=Use the existing Wine installation with MangoHud and GameMode
+Exec=sh -c "exec ~/Scripts/bin/trespasser"
+Icon=applications-games
+Terminal=false
+Categories=Game;
+StartupNotify=true

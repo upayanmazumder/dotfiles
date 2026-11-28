@@ -1,0 +1,13 @@
+{
+  "default_overlay_limit": 60,
+  "steam": {
+    "730": {"name": "Counter-Strike 2", "launch_options": "MANGOHUD_CONFIG=read_cfg,fps_limit=120 gamemoderun mangohud %command%", "limiter": "MangoHud 120, game VSync unchanged"},
+    "1174180": {"name": "Red Dead Redemption 2", "launch_options": "MANGOHUD_CONFIG=read_cfg,fps_limit=0 gamemoderun mangohud %command%", "limiter": "Existing half-refresh VSync at 120 Hz"},
+    "284160": {"name": "BeamNG.drive", "launch_options": "MANGOHUD_CONFIG=read_cfg,fps_limit=0 gamemoderun mangohud %command%", "limiter": "Existing in-game 60 FPS limiter"},
+    "220200": {"name": "Kerbal Space Program", "launch_options": "MANGOHUD_CONFIG=read_cfg,fps_limit=0 gamemoderun mangohud %command%", "limiter": "Existing in-game 60 FPS limiter"},
+    "12150": {"name": "Max Payne 2", "launch_options": "MANGOHUD_CONFIG=read_cfg,fps_limit=0 gamemoderun mangohud %command%", "limiter": "Existing dxwrapper 60 FPS limiter"},
+    "204100": {"name": "Max Payne 3", "launch_options": "gamemoderun mangohud %command%", "limiter": "MangoHud default 60 FPS"},
+    "2668510": {"name": "Red Dead Redemption", "launch_options": "gamemoderun mangohud %command%", "limiter": "MangoHud default 60 FPS; Steam update remains pending"}
+  },
+  "trespasser": {"launcher": "~/Scripts/bin/trespasser", "overlay_limit": 0, "limiter": "Existing renderer VSync and 61 FPS ceiling", "prefix": "~/Games/trespasser-11"}
+}
