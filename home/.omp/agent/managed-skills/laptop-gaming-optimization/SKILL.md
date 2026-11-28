@@ -1,6 +1,6 @@
 ---
 name: laptop-gaming-optimization
-description: "Use for this laptop's game graphics, FPS, frame pacing, FSR, antialiasing, Linux/Hyprland, or Windows GTA V tuning."
+description: "Use for this laptop's game graphics, FPS, FSR, antialiasing, Hyprland/Quickshell, Illogical Impulse, hyprglass, game modes, or Windows GTA V tuning."
 ---
 
 # Laptop gaming optimization

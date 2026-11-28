@@ -222,3 +222,25 @@ The cluster checkout must exist at the path above.
 New agent sessions can discover the managed skill outside the cluster repository.
 Existing sessions can read the canonical file directly.
 Loading the skill does not apply its saved game presets.
+
+## Gaming presentation context
+
+The active desktop is Hyprland 0.57.2 with Quickshell 0.3.2 running `qs -c ii`.
+The selected panel family is Illogical Impulse `ii`, with Nothing Liquid and the loaded `hyprglass` plugin.
+Fish is the login shell, not the graphical desktop shell.
+The 2880×1800 120 Hz panel uses 1.5 scaling, giving a 1920×1200 logical desktop.
+The logical size does not establish a game's output or internal render resolution.
+VRR, HDR, and direct scanout were disabled during the 2026-11-28 context inspection.
+Tearing permission was enabled, but the monitor was not actively tearing.
+XWayland uses zero compositor scaling, with `Xft.dpi = 144` for UI sizing.
+
+Quickshell's Game mode is separate from Feral `gamemoderun`.
+The shell detects it from disabled Hyprland animations.
+Its glass service disables window and layer glass and forces all window opacity values to 1.0.
+Normal desktop preferences remain active opacity 0.94, inactive 0.92, and fullscreen 0.90.
+Use the existing shell toggle for an opaque, reduced-effect test instead of changing game gamma or adding competing opacity rules.
+Restore the previous mode after a temporary test.
+The Feral service was inactive during inspection, independently of the shell toggle.
+No live desktop configuration changed during this context correction.
+
+The canonical gaming skill's `references/machine.md` records the complete configuration chain and mutable-state checks.
