@@ -232,6 +232,26 @@ Check resolution, screen mode, antialiasing, and refresh rate after the next lau
 Use MangoHud gameplay readings rather than menu or loading-screen FPS to assess performance.
 Do not run multiple games together when measuring performance.
 
+### Recovery after system updates
+
+Compare saved game settings with the reviewed presets before changing the driver or kernel.
+Close the affected game before editing its settings. Save a private recovery copy first.
+Restore only graphics fields. Preserve controls, audio preferences, mods, saves, and simulation settings.
+Do not make settings files read-only or delete shader caches to prevent unexplained resets.
+
+RDR2 can retain DX12 and FSR while other graphics fields differ from the preset.
+Check fullscreen, sharpening, lighting, shadows, and volumetrics separately.
+Refresh fractions `120/1` and `120000/1000` both mean 120 Hz. Preserve the game's normalized display identifiers.
+
+BeamNG stores renderer preferences as nested JSON under `$pref`, not as literal slash-separated keys.
+For example, `$pref/Video/defaultAnisotropy` means `["$pref"]["Video"]["defaultAnisotropy"]`.
+Check output resolution, FSR render scale, texture quality, and the foreground frame limit.
+The background frame limit does not replace the foreground frame limit.
+
+Check the actual renderer after restarting the game. Saved settings alone do not prove rendering quality or gameplay FPS.
+Treat kernel GPU timeouts separately from settings drift. Neither observation proves the cause of the other.
+
+
 References:
 - [BeamNG antialiasing and upscaling](https://documentation.beamng.com/support/troubleshooting/antialiasing_upscaling/)
 - [Max Payne 3 settings and performance tradeoffs](https://www.nvidia.com/en-gb/geforce/news/max-payne-3-tweak-guide/)
