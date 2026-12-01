@@ -171,19 +171,17 @@ Confirm scene rendering after restart before judging performance.
 Apply the preset only while the game is closed:
 
 ```sh
-settings="$HOME/.local/share/Steam/steamapps/compatdata/1174180/pfx/drive_c/users/steamuser/Documents/Rockstar Games/Red Dead Redemption 2/Settings/system.xml"
-cp -p -- "$settings" "$settings.before-780m-tuning-$(date +%Y%m%d-%H%M%S)"
-cp -- scripts/gaming/rdr2-780m.xml "$settings"
+~/Scripts/bin/game-presets repair 1174180
 ```
 
 Start the game directly through Steam.
-Set RDR2's Steam launch option to `MANGOHUD_CONFIG=read_cfg,fps_limit=0 gamemoderun mangohud %command%`.
+RDR2's launch option uses the guarded wrapper and disables only MangoHud's additional frame limiter.
 Restart the game after changing this option.
 The configured overlay toggle is Right Shift + F12.
 Steam stores this option in private `userdata/*/config/localconfig.vdf`.
 Do not copy that file into this repository because it contains account credentials.
-Do not combine this preset with the generic `game-launch` wrapper.
-The generic wrapper now adds GameMode and MangoHud only. It no longer forces gamescope, spatial FSR, or a display resolution.
+The reviewed `game-launch` wrapper restores graphics fields, then starts GameMode and MangoHud.
+It does not force gamescope, spatial FSR, or a display resolution.
 Keep the charger connected.
 Check Settings → Graphics after launch because the game can normalize resolution identifiers.
 Confirm Fullscreen, 120 Hz, 1440×900, FSR 2 Quality, and half-refresh VSync.
@@ -260,7 +258,7 @@ References:
 ## Game overlays and launch integration
 
 `scripts/gaming/launch-options.json` records the reviewed Steam launch options.
-Set these through each game's Steam Properties, or edit the private account configuration only after Steam exits normally.
+Install the guarded launch options with the procedure in [Gaming update recovery](gaming.md).
 Desktop Steam shortcuts already use the same application IDs and therefore inherit these options.
 Never publish the account configuration or its recovery copy.
 
@@ -272,7 +270,7 @@ Never publish the account configuration or its recovery copy.
 | Kerbal Space Program | Existing in-game 60 FPS limiter |
 | Max Payne 2 | Existing dxwrapper 60 FPS limiter |
 | Max Payne 3 | MangoHud 60 FPS |
-| Red Dead Redemption | MangoHud 60 FPS, installation update still pending |
+| Red Dead Redemption | MangoHud 60 FPS |
 | Trespasser | Existing renderer synchronization and 61 FPS ceiling |
 
 For games with an existing engine limiter, `MANGOHUD_CONFIG=read_cfg,fps_limit=0` disables the additional MangoHud limiter.
@@ -305,6 +303,9 @@ Quickshell's visual Game mode remains a separate manual toggle.
 Linux MangoHud configuration does not configure the owner's Windows GTA V installation.
 
 Run the isolated launcher check with `bash tests/game-launch.sh`.
+
+The launcher also restores reviewed graphics fields before each managed game starts.
+See [Gaming update recovery](gaming.md) for installation, opt-out, private backups, and compatibility failures.
 
 ## Gaming skill discovery
 

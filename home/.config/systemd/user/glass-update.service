@@ -1,0 +1,11 @@
+[Unit]
+Description=Rebuild the glass plugin after graphics library updates
+
+[Service]
+Type=oneshot
+ExecStart=%h/Scripts/bin/glass-update
+TimeoutStartSec=10min
+Nice=10
+IOSchedulingClass=idle
+MemoryMax=3G
+MemorySwapMax=1G

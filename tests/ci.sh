@@ -14,6 +14,8 @@ printf '%s\n' '== Audio routing tests =='
 bash tests/audio-routing.sh
 printf '%s\n' '== Game launcher tests =='
 bash tests/game-launch.sh
+printf '%s\n' '== Gaming and graphics update recovery tests =='
+python3 -B -m unittest discover -s tests -p 'test_*.py' -v
 printf '%s\n' '== Python tests =='
 python3 -B -m unittest discover -s scripts/sync -p 'test_*.py' -v
 

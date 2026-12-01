@@ -4,6 +4,7 @@
   "games": [
     {
       "name": "Counter-Strike 2",
+      "app_id": "730",
       "format": "vdf",
       "path": ".local/share/Steam/userdata/*/730/local/cfg/cs2_video.txt",
       "settings": {
@@ -23,6 +24,7 @@
     },
     {
       "name": "BeamNG.drive",
+      "app_id": "284160",
       "format": "json",
       "path": ".local/share/BeamNG/BeamNG.drive/current/settings/settings.json",
       "settings": {
@@ -32,7 +34,6 @@
         "GraphicDisplayModes": "Fullscreen",
         "GraphicDisplayRefreshRates": 120,
         "GraphicDisplayResolutions": "1920 1200",
-        "GraphicFullscreen": true,
         "GraphicMeshQuality": "Normal",
         "GraphicOverallQuality": "Custom",
         "GraphicTextureQuality": "Normal",
@@ -44,6 +45,7 @@
     },
     {
       "name": "BeamNG.drive renderer preferences",
+      "app_id": "284160",
       "format": "json",
       "path": ".local/share/BeamNG/BeamNG.drive/current/settings/game-settings.json",
       "settings": {
@@ -55,6 +57,7 @@
     },
     {
       "name": "Kerbal Space Program",
+      "app_id": "220200",
       "format": "key-value",
       "path": ".local/share/Steam/steamapps/common/Kerbal Space Program/settings.cfg",
       "settings": {
@@ -70,6 +73,7 @@
     },
     {
       "name": "Max Payne 2",
+      "app_id": "12150",
       "format": "wine-registry",
       "path": ".local/share/Steam/steamapps/compatdata/12150/pfx/user.reg",
       "settings": {
@@ -84,6 +88,7 @@
     },
     {
       "name": "Max Payne 2 existing widescreen plugin",
+      "app_id": "12150",
       "format": "ini",
       "path": ".local/share/Steam/steamapps/common/Max Payne 2 The Fall of Max Payne/scripts/MaxPayne2.WidescreenFix.ini",
       "settings": {
@@ -92,6 +97,7 @@
     },
     {
       "name": "Max Payne 3",
+      "app_id": "204100",
       "format": "xml",
       "path": ".local/share/Steam/steamapps/compatdata/204100/pfx/drive_c/users/steamuser/Documents/Rockstar Games/Max Payne 3/graphics.xml",
       "settings": {
@@ -107,6 +113,7 @@
     },
     {
       "name": "Red Dead Redemption",
+      "app_id": "2668510",
       "format": "xml",
       "path": ".local/share/Steam/steamapps/compatdata/2668510/pfx/drive_c/users/steamuser/Documents/Rockstar Games/Red Dead Redemption/graphicsOptions.xml",
       "settings": {
@@ -127,6 +134,7 @@
     },
     {
       "name": "Trespasser",
+      "app_id": "trespasser",
       "format": "ini",
       "path": "Games/trespasser-11/drive_c/Program Files (x86)/DreamWorks Interactive/Trespasser/tpass.ini",
       "settings": {
@@ -139,6 +147,7 @@
     },
     {
       "name": "Trespasser DX9 renderer",
+      "app_id": "trespasser",
       "format": "ini",
       "path": "Games/trespasser-11/drive_c/Program Files (x86)/DreamWorks Interactive/Trespasser/trespasser.ini",
       "settings": {

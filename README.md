@@ -15,6 +15,8 @@ Install CachyOS and the end-4 desktop framework first. The framework supplies `~
 
 `--scripts` installs the command links. `--configs` copies files that do not exist yet. It leaves changed files alone, including root-owned files under `/etc`. To replace one reviewed home file, run `./apply.sh --replace-home PATH`. The script saves the old copy under `.apply-backups/`. Running `./apply.sh` with no option also installs the listed packages.
 
+For persistent game presets and automatic glass rebuilds, follow [Gaming update recovery](docs/gaming.md).
+
 ## Editing
 
 Edit a file in `home/` or `etc/` and test it on the machine. Both sync scripts show live differences without copying them. Use `--pull` with a mirror-relative path to import one file after reviewing it. `docs/machine.md` records machine-specific behavior.

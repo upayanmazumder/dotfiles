@@ -1,0 +1,201 @@
+# Gaming update recovery
+
+This setup preserves the reviewed Radeon 780M presets across game starts and repairs the glass plugin after graphics package updates.
+It does not guarantee compatibility with future drivers, kernels, game versions, or compositor APIs.
+
+## Ownership
+
+| Component | Source |
+| --- | --- |
+| RDR2 graphics | `scripts/gaming/rdr2-780m.xml` |
+| Other graphics fields | `scripts/gaming/780m-presets.json` |
+| Steam launch policy and per-game limits | `scripts/gaming/launch-options.json` |
+| Preset checks, recovery, and Steam migration | `scripts/gaming/game_presets.py` |
+| GameMode and MangoHud entry point | `scripts/gaming/game-launch.sh` |
+| Glass rebuild and ABI checks | `scripts/desktop/glass_update.py` |
+| Automatic glass checks | `home/.config/systemd/user/glass-update.{service,timer}` |
+
+The repository owns these sources. Package updates do not install generated copies over them.
+Private Steam files, Wine registries, saves, caches, recovery copies, and compiled plugins stay outside Git.
+[Machine settings](machine.md) records the graphics targets and their evidence limits.
+
+## Installation
+
+Close games normally. Exit Steam before migrating its account configuration.
+Run this command from the repository:
+
+```sh
+./scripts/gaming/gaming-setup.sh
+```
+
+The command performs these operations:
+
+1. Refuse installation while Steam or a managed game runs.
+2. Preserve a private copy of changed Steam configuration.
+3. Replace only the existing GameMode/MangoHud launch chain with the guarded launcher.
+4. Preserve custom arguments and unrelated account fields.
+5. Install the normal `~/Scripts/bin` links and the two user units.
+6. Enable `glass-update.timer` without restarting the desktop.
+
+The migration rejects unknown launch chains and ambiguous Steam accounts.
+It does not discard custom launch commands or guess which account owns the settings.
+Inspect such configurations before migrating them manually through Steam Properties.
+The policy file supplies the complete reviewed options for each managed Steam game.
+
+No root permission or Pacman hook is required.
+The existing compiler, development headers, `make`, `strip`, Git, Python 3.12 or later, and `ldd` must remain installed.
+The pinned source checkout must exist at `~/.local/share/nothing-liquid/source/hyprglass`.
+[The plugin installation procedure](config-management.md#build-the-plugin) supplies the source revision.
+
+## What happens before a game starts
+
+Steam supplies an explicit `GAME_PRESET_ID` through its launch options.
+Trespasser supplies its ID through its launcher.
+The wrapper validates and restores only the graphics fields listed in the reviewed preset.
+It then starts the existing GameMode and MangoHud chain.
+It does not add gamescope, another FSR pass, or another frame limiter.
+CS2 retains its Wayland backend and fullscreen arguments.
+
+The recovery tool validates every affected file before writing any changes.
+It rejects active games, ambiguous paths, final-file symlinks, and paths outside the home directory.
+Each changed file receives a private backup before atomic replacement.
+Concurrent changes cause recovery to stop instead of overwriting newer contents.
+An invalid format or unsupported schema blocks the launch and reports the error.
+The tool does not edit a running game's files or make settings read-only.
+
+BeamNG's renderer preferences use nested JSON under `$pref`.
+Its saved settings omit values that match shipped defaults.
+The tool reads the installed defaults for sharpening and the foreground frame limit before reporting drift.
+RDR2 keeps its current GPU description and normalized display identifiers.
+Equivalent refresh fractions remain unchanged. A genuinely different refresh rate returns to the reviewed 120 Hz target.
+
+A game can still reset settings during hardware detection after this check.
+Inspect the actual image and renderer log after a game or driver update.
+The next guarded launch repairs saved drift again. This does not prove the game accepted every field during gameplay.
+
+## Intentional settings changes
+
+Managed graphics fields return to the reviewed preset on each launch.
+To keep a different target, edit its preset source in this repository.
+Do not copy full private configuration files into Git.
+
+For a temporary comparison, prepend `GAME_PRESETS=off` to that game's Steam launch options.
+This disables preset recovery only. GameMode, MangoHud, and existing frame-limit arguments remain active.
+Remove that variable to restore normal recovery.
+For Trespasser, use this command:
+
+```sh
+GAME_PRESETS=off ~/Scripts/bin/trespasser
+```
+
+## What happens after a system update
+
+The user timer checks one minute after the user manager starts, then five minutes after each completed check.
+It compares the pinned source revision and installed graphics package versions with the last successful build.
+A kernel-only update does not trigger an unnecessary plugin rebuild.
+A Pacman transaction defers the check until the next timer activation.
+
+When dependencies change, the service builds a clean archive of the pinned source with two compiler jobs.
+It does not modify that checkout, download another revision, or execute an upstream installer.
+It checks library resolution and package identity again before installing the candidate.
+A compile failure, missing dependency, or concurrent package update leaves the installed plugin unchanged.
+The service saves the preceding binary privately before replacing it atomically.
+Successful build metadata also uses atomic replacement.
+
+The service never unloads a healthy plugin, restarts Quickshell, or restarts Hyprland.
+If the running compositor's ABI differs from the installed compositor, activation waits for a new desktop session.
+A healthy existing plugin remains loaded until the normal session restart.
+If the plugin is absent and the ABI matches, the service reloads the existing compositor configuration.
+It then checks configuration errors, plugin activation, ABI agreement, and shader readiness.
+Failures appear in the user journal and generate a desktop notification when the session supports notifications.
+
+After an incompatible future compositor update, review a newer plugin revision before changing the pin.
+Do not bypass the ABI guard or replace SONAME links to load an incompatible binary.
+The timer cannot repair upstream source incompatibility, a driver fault, or a failed native package update.
+
+## Checks and recovery
+
+Check effective saved settings without changing game files:
+
+```sh
+~/Scripts/bin/game-presets check
+~/Scripts/bin/game-presets check 1174180
+```
+
+`check` returns `0` for matching settings, `1` for drift, and `2` for an error.
+An error also covers missing configuration or ambiguous accounts.
+For manual recovery, close the affected game first:
+
+```sh
+~/Scripts/bin/game-presets repair 1174180
+~/Scripts/bin/game-presets repair 284160
+```
+
+Other IDs are `730` for CS2, `220200` for KSP, `12150` for Max Payne 2, `204100` for Max Payne 3,
+and `2668510` for Red Dead Redemption. Trespasser uses `trespasser`.
+A successful repair returns `0`, including when no changes are necessary.
+
+Inspect the automatic service:
+
+```sh
+systemctl --user status glass-update.timer
+journalctl --user -u glass-update.service -n 60
+hyprctl -j hyprglass status
+hyprctl configerrors
+```
+
+Request a check immediately:
+
+```sh
+systemctl --user start glass-update.service
+```
+
+Force a clean build after reviewing a failed build:
+
+```sh
+~/Scripts/bin/glass-update --rebuild
+```
+
+Game backups retain home-relative paths under `~/.local/state/gaming-recovery/<timestamp>/`.
+Glass backups live under `~/.local/state/nothing-liquid-update/backup-<timestamp>/`.
+Both locations follow `XDG_STATE_HOME` when set.
+Backup directories use mode `700`. Backup files use mode `600`.
+The tools do not delete older recovery copies automatically.
+Restore only the affected file while its application is closed.
+Do not restore an old plugin unless its ABI matches the installed compositor and libraries.
+
+To stop automatic glass builds:
+
+```sh
+systemctl --user disable --now glass-update.timer
+```
+
+Disabling the timer does not unload the active plugin.
+To remove automatic game recovery, use `GAME_PRESETS=off` or restore reviewed launch options through Steam.
+The preset checker remains available independently.
+
+## Verification boundaries
+
+Run the isolated checks from the repository:
+
+```sh
+python3 -B -m unittest discover -s tests -p 'test_*.py' -v
+bash tests/game-launch.sh
+```
+
+These checks cover graphics restoration, default omission, normalized refresh rates, private backups, idempotency,
+active-game refusal, malformed schemas, launch migration, failed builds, package transactions, and ABI mismatches.
+The fixtures use temporary files and do not change real games or the desktop.
+The same checks run through `tests/ci.sh` in GitHub Actions.
+
+For runtime verification, start one game through its normal launcher.
+Check fullscreen presentation, the actual renderer, MangoHud visibility, and GameMode activation.
+Saved configuration, menu FPS, and a successful plugin build do not establish gameplay performance.
+
+Kernel video-engine timeouts remain a separate driver investigation.
+Neither restoring game settings nor rebuilding the glass plugin proves that a browser GPU timeout is fixed.
+Keep kernel logs and error details before selecting a driver workaround.
+Do not disable unrelated acceleration, change boot slots, or modify AMD power masks without separate evidence.
+
+Sources: [systemd timer semantics](https://github.com/systemd/systemd/blob/main/man/systemd.timer.xml),
+[Hyprland plugin guidance](https://wiki.hypr.land/Plugins/Using-Plugins/).

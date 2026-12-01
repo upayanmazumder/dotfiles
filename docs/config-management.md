@@ -153,7 +153,8 @@ strip --strip-debug -o "$HOME/.local/lib/nothing-liquid/hyprglass.so.new" "$src/
 mv "$HOME/.local/lib/nothing-liquid/hyprglass.so.new" "$HOME/.local/lib/nothing-liquid/hyprglass.so"
 ```
 
-Rebuild after updates to Hyprland or its libraries, including hyprutils. Do not bypass the plugin's ABI guard. Save application work before restarting Hyprland.
+The installed `glass-update.timer` rebuilds this pinned source after graphics package changes. See [Gaming update recovery](gaming.md).
+Do not bypass the plugin's ABI guard. Save application work before restarting Hyprland.
 
 Always declare `hl.plugin.load(plugin)` when the plugin file exists. Do not condition that declaration on `hl.plugin.hyprglass` being absent. Hyprland reconciles declarations after each configuration load. The conditional declaration caused repeated plugin unloads and reloads, then a crash.
 
