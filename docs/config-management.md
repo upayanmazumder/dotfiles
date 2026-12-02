@@ -22,13 +22,31 @@ The hotspot script reads two lines from `~/.config/hotspot/credentials`: SSID, t
 
 ### Private VPS administration
 
-The workstation SSH alias `vps` uses the VPS Tailscale address, not its public address.
-Keep the existing SSH identity and `IdentitiesOnly yes` in the local `~/.ssh/config`.
+The workstation SSH alias `vps` uses the VPS MagicDNS name, not its public address.
+Keep the existing SSH identity and `IdentitiesOnly yes` in the private `~/.ssh/config`.
 The cluster repository owns the provider firewall and recovery instructions.
 Public SSH and Kubernetes API access are blocked. Public application ingress remains separate.
 The SSH configuration stays private and outside the synchronization allowlist.
 Do not copy its host addresses or identity paths into this repository.
 After a workstation restore, restore the local SSH alias and start Tailscale before connecting.
+Use fully qualified MagicDNS names in SSH `HostName` entries to avoid local hostname collisions.
+Keep aliases `sonder`, `serenade`, and `solace` in the same private file.
+Sonder uses OpenSSH port `2222` as user `upayan`. Serenade uses port `2022` as user `upayan`.
+Solace uses Termux port `8022` as user `u0_a482`, when its VPN and SSH server are active.
+Pin verified host keys before enabling `StrictHostKeyChecking yes`. Never disable host verification to repair connectivity.
+Keep SSH alive with `ServerAliveInterval 30` and `ServerAliveCountMax 3`. Keep agent forwarding disabled.
+Do not add static tailnet addresses to `/etc/hosts`. Tailscale manages peer DNS records.
+On Solace, install `termux-services` and enable `sshd` with `sv-enable sshd`.
+Deploy `scripts/android/start-services.sh` as `~/.termux/boot/start-services`.
+Install `scripts/android/sshd-key-only.conf` in `$PREFIX/etc/ssh/sshd_config.d/`.
+The phone accepts only public keys. Keep source restrictions on each authorized key.
+The Google Play Termux build includes boot support. Do not install an incompatible F-Droid boot plugin.
+The boot script starts service supervision and acquires a wake lock. The wake lock increases battery use.
+Keep Tailscale always-on. Exclude Tailscale and Termux from Android battery restrictions and Samsung sleeping apps.
+Keep private keys, authorization files, and verified host keys outside this repository.
+Serenade keeps its existing Sonder-only SSH restriction. Its startup waits up to 60 seconds for Tailscale addresses.
+Its service allows 75 seconds for startup and delays retries by five seconds.
+Its private bootstrap checkout owns the firewall and SSH deployment sources.
 The 2026-11-22 change passed private SSH and Kubernetes API checks.
 
 
