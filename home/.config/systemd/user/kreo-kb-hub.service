@@ -1,0 +1,21 @@
+[Unit]
+Description=Kreo KB Hub
+PartOf=hyprland-session.target
+After=pipewire-pulse.service plasma-xembedsniproxy.service
+Wants=pipewire-pulse.service plasma-xembedsniproxy.service
+ConditionPathExists=%h/.local/share/kreo-kb-hub/wine/drive_c/Program Files (x86)/Kreo KB Hub/OemDrv.exe
+
+[Service]
+Type=exec
+ExitType=cgroup
+Environment=WINEPREFIX=%h/.local/share/kreo-kb-hub/wine
+Environment=WINEDEBUG=-all
+Environment=WINEDLLOVERRIDES=mscoree,mshtml=
+WorkingDirectory=%h/.local/share/kreo-kb-hub/wine/drive_c/Program Files (x86)/Kreo KB Hub
+ExecStart=/usr/bin/wine "%h/.local/share/kreo-kb-hub/wine/drive_c/Program Files (x86)/Kreo KB Hub/OemDrv.exe"
+ExecStartPost=-%h/.local/bin/kreo-kb-hub-control tray
+Restart=on-failure
+RestartSec=5s
+
+[Install]
+WantedBy=hyprland-session.target

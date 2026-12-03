@@ -1,0 +1,31 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+export WINEPREFIX="$HOME/.local/share/kreo-kb-hub/wine"
+export WINEDEBUG=-all
+state="${XDG_STATE_HOME:-$HOME/.local/state}/kreo-kb-hub"
+source_file="$HOME/.local/lib/kreo-kb-hub/control.c"
+cache="${XDG_CACHE_HOME:-$HOME/.cache}/kreo-kb-hub"
+
+if [[ ${1:-} == get && $# == 1 ]]; then
+    if [[ -f "$state/tuning" ]]; then cat "$state/tuning"; else printf '19 8\n'; fi
+    exit
+fi
+
+mkdir -p "$cache"
+exec 9>"$cache/control.lock"
+flock 9
+if [[ ! -x "$cache/control.exe" || ! -f "$cache/control.exe.so" || "$source_file" -nt "$cache/control.exe" ]]; then
+    winegcc -mconsole -Wall -Wextra -Werror -o "$cache/control" "$source_file"
+fi
+"$cache/control.exe" "$@"
+if [[ $# == 1 && $1 == tray ]]; then
+    gain=19 smoothness=8
+    if [[ -f "$state/tuning" ]]; then read -r gain smoothness < "$state/tuning"; fi
+    "$cache/control.exe" "$gain" "$smoothness"
+fi
+if [[ $# == 2 ]]; then
+    mkdir -p "$state"
+    printf '%s %s\n' "$1" "$2" > "$state/tuning.new"
+    mv -f "$state/tuning.new" "$state/tuning"
+fi

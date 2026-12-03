@@ -70,6 +70,13 @@ The controller repairs one FL and one FR link under a lock, without duplicate si
 
 Kreo KB Hub audio sync follows the default playback device when the Hub runs under Wine.
 After installing the PipeWire rule, restart `pipewire-pulse.service` in the user session and reopen the Hub.
+Open **Win+i → Kreo** to set gain and smoothness. Select **Apply** to update the audio effect in the running Hub.
+The Hub starts in the tray through `kreo-kb-hub.service`. Its Close button keeps it in the tray.
+The wireless Swarm sleeps after five minutes of inactivity.
+For a new installation, install Kreo KB Hub 2.0.0 in `~/.local/share/kreo-kb-hub/wine`.
+Enable `kreo-kb-hub.service` with the user service manager.
+The settings control requires `winegcc`. The Wine prefix and application files stay outside the repository.
+The packaged `plasma-xembedsniproxy.service` exposes the Wine tray icon to Quickshell.
 
 The Quickshell device picker uses the same exact-device pin, so the routing controller does not undo its selection.
 External outputs, including DAC and HDMI, use a 100% volume limit.

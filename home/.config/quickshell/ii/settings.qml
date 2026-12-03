@@ -61,6 +61,11 @@ ApplicationWindow {
             component: "modules/settings/ServicesConfig.qml"
         },
         {
+            name: Translation.tr("Kreo"),
+            icon: "keyboard",
+            component: "modules/settings/KreoConfig.qml"
+        },
+        {
             name: Translation.tr("Advanced"),
             icon: "construction",
             component: "modules/settings/AdvancedConfig.qml"
@@ -223,6 +228,8 @@ ApplicationWindow {
                                 buttonIcon: modelData.icon
                                 buttonIconRotation: modelData.iconRotation || 0
                                 buttonText: modelData.name
+                                Accessible.name: modelData.name
+                                Accessible.onPressAction: root.currentPage = index
                                 showToggledHighlight: false
                             }
                         }

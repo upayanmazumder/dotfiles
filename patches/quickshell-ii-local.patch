@@ -4875,6 +4875,107 @@ index 01062492..7c6e1f57 100644
      DelegateChoice { roleValue: "mic"; AndroidMicToggle {
          required property int index
          required property var modelData
+diff --git a/modules/settings/KreoConfig.qml b/modules/settings/KreoConfig.qml
+new file mode 100644
+index 00000000..a3560462
+--- /dev/null
++++ b/modules/settings/KreoConfig.qml
+@@ -0,0 +1,95 @@
++import QtQuick
++import QtQuick.Controls
++import QtQuick.Layouts
++import Quickshell
++import Quickshell.Io
++import qs.services
++import qs.modules.common
++import qs.modules.common.widgets
++
++ContentPage {
++    id: root
++    forceWidth: true
++
++    readonly property string control: Quickshell.env("HOME") + "/.local/bin/kreo-kb-hub-control"
++    property string status: ""
++
++    Process {
++        command: [root.control, "get"]
++        running: true
++        stdout: StdioCollector {
++            onStreamFinished: {
++                const tuning = text.trim().split(/\s+/);
++                if (tuning.length === 2) {
++                    gain.value = Number(tuning[0]);
++                    smoothness.value = Number(tuning[1]);
++                }
++            }
++        }
++    }
++
++    Process {
++        id: applyTuning
++        stderr: StdioCollector { id: errors }
++        onExited: (code, exitStatus) => {
++            root.status = code === 0 ? Translation.tr("Applied to Kreo KB Hub")
++                : errors.text.trim() || Translation.tr("Could not apply settings. Check that Kreo KB Hub is running.");
++        }
++    }
++
++    ContentSection {
++        icon: "keyboard"
++        title: Translation.tr("Kreo Swarm audio lighting")
++
++        RowLayout {
++            Layout.fillWidth: true
++            StyledText {
++                Layout.fillWidth: true
++                text: Translation.tr("Gain factor")
++            }
++            SpinBox {
++                id: gain
++                Accessible.name: Translation.tr("Gain factor")
++                from: 5
++                to: 20
++                value: 19
++                textFromValue: (value, locale) => Number(value / 10).toLocaleString(locale, "f", 1)
++            }
++        }
++
++        RowLayout {
++            Layout.fillWidth: true
++            StyledText {
++                Layout.fillWidth: true
++                text: Translation.tr("Smoothness")
++            }
++            StyledSpinBox {
++                id: smoothness
++                Accessible.name: Translation.tr("Smoothness")
++                from: 1
++                to: 12
++                value: 8
++            }
++        }
++
++        RowLayout {
++            Layout.fillWidth: true
++            Button {
++                text: Translation.tr("Apply")
++                Accessible.name: text
++                enabled: !applyTuning.running
++                onClicked: {
++                    root.status = "";
++                    applyTuning.command = [root.control, String(gain.value), String(smoothness.value)];
++                    applyTuning.running = true;
++                }
++            }
++            StyledText {
++                Layout.fillWidth: true
++                text: root.status
++                wrapMode: Text.WordWrap
++                Accessible.role: Accessible.StaticText
++            }
++        }
++    }
++}
 diff --git a/modules/settings/GlassConfig.qml b/modules/settings/GlassConfig.qml
 new file mode 100644
 index 00000000..aef2e12e
@@ -7068,7 +7169,7 @@ index 00000000..2ce32066
 +    }))
 +}
 diff --git a/settings.qml b/settings.qml
-index 65c64c16..5e4793c5 100644
+index 65c64c16..c1944a1a 100644
 --- a/settings.qml
 +++ b/settings.qml
 @@ -15,6 +15,7 @@ import qs.services
@@ -7091,6 +7192,27 @@ index 65c64c16..5e4793c5 100644
          {
              name: Translation.tr("General"),
              icon: "browse",
+@@ -54,6 +60,11 @@ ApplicationWindow {
+             icon: "settings",
+             component: "modules/settings/ServicesConfig.qml"
+         },
++        {
++            name: Translation.tr("Kreo"),
++            icon: "keyboard",
++            component: "modules/settings/KreoConfig.qml"
++        },
+         {
+             name: Translation.tr("Advanced"),
+             icon: "construction",
+@@ -217,6 +228,8 @@ ApplicationWindow {
+                                 buttonIcon: modelData.icon
+                                 buttonIconRotation: modelData.iconRotation || 0
+                                 buttonText: modelData.name
++                                Accessible.name: modelData.name
++                                Accessible.onPressAction: root.currentPage = index
+                                 showToggledHighlight: false
+                             }
+                         }
 diff --git a/shell.qml b/shell.qml
 index 13cf7af4..0cd1a98a 100644
 --- a/shell.qml
