@@ -68,6 +68,9 @@ The system default sink stays on hardware, with applications redirected through 
 The route file remains `~/.config/audio-output-switch/route`.
 The controller repairs one FL and one FR link under a lock, without duplicate signal paths.
 
+Kreo KB Hub audio sync follows the default playback device when the Hub runs under Wine.
+After installing the PipeWire rule, restart `pipewire-pulse.service` in the user session and reopen the Hub.
+
 The Quickshell device picker uses the same exact-device pin, so the routing controller does not undo its selection.
 External outputs, including DAC and HDMI, use a 100% volume limit.
 Only the internal speaker reserves headroom for 153%.
