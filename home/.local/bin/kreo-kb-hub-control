@@ -12,6 +12,22 @@ if [[ ${1:-} == get && $# == 1 ]]; then
     exit
 fi
 
+if [[ ${1:-} == wait-ready && $# == 1 ]]; then
+    for ((attempt = 0; attempt < 15; ++attempt)); do
+        for node in /sys/bus/hid/devices/{0003:3151:3020,0003:258A:010C}.*/hidraw/hidraw*; do
+            device="/dev/${node##*/}"
+            if [[ -c "$device" && -r "$device" && -w "$device" ]] &&
+                timeout 2 xprop -root >/dev/null 2>&1 &&
+                timeout 2 pactl get-default-sink >/dev/null 2>&1; then
+                exit 0
+            fi
+        done
+        sleep 1
+    done
+    printf 'Waiting for the Kreo keyboard, XWayland, or playback output.\n' >&2
+    exit 1
+fi
+
 mkdir -p "$cache"
 exec 9>"$cache/control.lock"
 flock 9
@@ -23,6 +39,16 @@ if [[ $# == 1 && $1 == tray ]]; then
     gain=19 smoothness=8
     if [[ -f "$state/tuning" ]]; then read -r gain smoothness < "$state/tuning"; fi
     "$cache/control.exe" "$gain" "$smoothness"
+    for ((attempt = 0; attempt < 10; ++attempt)); do
+        if timeout 2 pactl -f json list source-outputs | jq -e 'any(.[];
+            .properties["application.name"] == "OemDrv.exe" and
+            .properties["stream.capture.sink"] == "true" and .corked == false)' >/dev/null; then
+            exit 0
+        fi
+        sleep 1
+    done
+    printf 'Kreo KB Hub did not start playback capture.\n' >&2
+    exit 1
 fi
 if [[ $# == 2 ]]; then
     mkdir -p "$state"
