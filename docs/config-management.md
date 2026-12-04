@@ -127,8 +127,6 @@ The 2026-11-27 failure came from an empty `~/.paseo/paseo.pid`, not another daem
 Stop the service before inspecting that file. Preserve it privately only after confirming no daemon owns it.
 Never remove a valid lock for a running daemon.
 
-The obsolete `no-mistakes-daemon-1422d9e2.service` is disabled because its cached executable no longer exists.
-Its state and logs remain intact. Restore the executable before enabling the service again.
 
 
 ## Nothing Liquid glass
