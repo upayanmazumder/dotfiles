@@ -7,6 +7,35 @@ state="${XDG_STATE_HOME:-$HOME/.local/state}/kreo-kb-hub"
 source_file="$HOME/.local/lib/kreo-kb-hub/control.c"
 cache="${XDG_CACHE_HOME:-$HOME/.cache}/kreo-kb-hub"
 
+capture_present() {
+    timeout 2 pactl -f json list source-outputs | jq -e --argjson require_active "$1" 'any(.[];
+        .properties["application.name"] == "OemDrv.exe" and
+        .properties["stream.capture.sink"] == "true" and
+        (if $require_active then .corked == false else true end))' >/dev/null
+}
+
+if [[ ${1:-} == run ]]; then
+    shift
+    "$@" &
+    hub=$!
+    "$0" tray
+    systemd-notify --ready
+
+    misses=0
+    while kill -0 "$hub" 2>/dev/null; do
+        sleep 3
+        if ! kill -0 "$hub" 2>/dev/null; then break; fi
+        if capture_present false; then
+            misses=0
+        elif (( ++misses == 3 )); then
+            printf 'Kreo KB Hub lost playback capture. Restarting the Hub.\n' >&2
+            exit 1
+        fi
+    done
+    wait "$hub"
+    exit
+fi
+
 if [[ ${1:-} == get && $# == 1 ]]; then
     if [[ -f "$state/tuning" ]]; then cat "$state/tuning"; else printf '19 8\n'; fi
     exit
@@ -40,9 +69,7 @@ if [[ $# == 1 && $1 == tray ]]; then
     if [[ -f "$state/tuning" ]]; then read -r gain smoothness < "$state/tuning"; fi
     "$cache/control.exe" "$gain" "$smoothness"
     for ((attempt = 0; attempt < 10; ++attempt)); do
-        if timeout 2 pactl -f json list source-outputs | jq -e 'any(.[];
-            .properties["application.name"] == "OemDrv.exe" and
-            .properties["stream.capture.sink"] == "true" and .corked == false)' >/dev/null; then
+        if capture_present true; then
             exit 0
         fi
         sleep 1

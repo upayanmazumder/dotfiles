@@ -6,15 +6,14 @@ Wants=pipewire-pulse.service plasma-xembedsniproxy.service
 ConditionPathExists=%h/.local/share/kreo-kb-hub/wine/drive_c/Program Files (x86)/Kreo KB Hub/OemDrv.exe
 
 [Service]
-Type=exec
-ExitType=cgroup
+Type=notify
+NotifyAccess=all
 Environment=WINEPREFIX=%h/.local/share/kreo-kb-hub/wine
 Environment=WINEDEBUG=-all
 Environment=WINEDLLOVERRIDES=mscoree,mshtml=
 WorkingDirectory=%h/.local/share/kreo-kb-hub/wine/drive_c/Program Files (x86)/Kreo KB Hub
 ExecStartPre=%h/.local/bin/kreo-kb-hub-control wait-ready
-ExecStart=/usr/bin/wine "%h/.local/share/kreo-kb-hub/wine/drive_c/Program Files (x86)/Kreo KB Hub/OemDrv.exe"
-ExecStartPost=%h/.local/bin/kreo-kb-hub-control tray
+ExecStart=%h/.local/bin/kreo-kb-hub-control run /usr/bin/wine "%h/.local/share/kreo-kb-hub/wine/drive_c/Program Files (x86)/Kreo KB Hub/OemDrv.exe"
 Restart=on-failure
 RestartSec=5s
 RestartSteps=4
