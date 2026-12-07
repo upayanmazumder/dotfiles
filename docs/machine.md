@@ -70,11 +70,12 @@ The controller repairs one FL and one FR link under a lock, without duplicate si
 
 Kreo KB Hub audio sync follows the default playback device when the Hub runs under Wine.
 After installing the PipeWire rule, restart `pipewire-pulse.service` in the user session and reopen the Hub.
-Open **Win+i → Kreo** to set gain and smoothness. Select **Apply** to update the audio effect in the running Hub.
+Open **Win+i → Kreo** to apply a keyboard or music effect. Music effects also accept gain and smoothness settings.
+Use the Hub editors for colors, per-key lighting, key assignments, profiles, macros, and device settings.
+Opening an editor stops automatic effect restoration. Apply an effect from **Win+i → Kreo** to resume it.
 The Hub starts in the tray through `kreo-kb-hub.service`. Its Close button keeps it in the tray.
 Startup waits for keyboard access, XWayland, and a playback output.
-The service retries if Kreo Hub does not start playback capture.
-If the capture stream disappears, the service restarts the Hub and restores the saved tuning.
+If a saved music effect loses playback capture, the service restarts the Hub and restores the effect and tuning.
 The wireless Swarm sleeps after five minutes of inactivity.
 For a new installation, install Kreo KB Hub 2.0.0 in `~/.local/share/kreo-kb-hub/wine`.
 Enable `kreo-kb-hub.service` with the user service manager.

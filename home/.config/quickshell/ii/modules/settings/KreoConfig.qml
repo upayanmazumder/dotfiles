@@ -12,34 +12,103 @@ ContentPage {
     forceWidth: true
 
     readonly property string control: Quickshell.env("HOME") + "/.local/bin/kreo-kb-hub-control"
+    readonly property bool busy: readSettings.running || changeSettings.running
+    property string mode: ""
     property string status: ""
 
+    function run(args) {
+        status = "";
+        changeSettings.command = [control, ...args];
+        changeSettings.running = true;
+    }
+
     Process {
+        id: readSettings
         command: [root.control, "get"]
         running: true
         stdout: StdioCollector {
             onStreamFinished: {
-                const tuning = text.trim().split(/\s+/);
-                if (tuning.length === 2) {
-                    gain.value = Number(tuning[0]);
-                    smoothness.value = Number(tuning[1]);
+                try {
+                    const saved = JSON.parse(text);
+                    root.mode = saved.mode;
+                    lighting.currentIndex = saved.lighting;
+                    audio.currentIndex = saved.audio + 1;
+                    gain.value = saved.gain;
+                    smoothness.value = saved.smoothness;
+                } catch (error) {
+                    root.status = Translation.tr("Could not read saved Kreo settings.");
                 }
             }
         }
     }
 
     Process {
-        id: applyTuning
+        id: changeSettings
         stderr: StdioCollector { id: errors }
-        onExited: (code, exitStatus) => {
-            root.status = code === 0 ? Translation.tr("Applied to Kreo KB Hub")
-                : errors.text.trim() || Translation.tr("Could not apply settings. Check that Kreo KB Hub is running.");
+        onExited: (code) => {
+            if (code !== 0) {
+                root.status = errors.text.trim() || Translation.tr("Could not apply Kreo settings. Check that the Hub and keyboard are connected.");
+                return;
+            }
+            root.mode = command[1] === "open" ? "native" : command[1];
+            root.status = root.mode === "native" ? Translation.tr("Opened Kreo KB Hub.") : Translation.tr("Applied and saved.");
         }
     }
 
     ContentSection {
         icon: "keyboard"
-        title: Translation.tr("Kreo Swarm audio lighting")
+        title: Translation.tr("Swarm 75 lighting")
+
+        StyledText {
+            Layout.fillWidth: true
+            wrapMode: Text.WordWrap
+            text: root.mode === "audio" ? Translation.tr("Saved mode: Music")
+                : root.mode === "lighting" ? Translation.tr("Saved mode: Keyboard lighting")
+                : root.mode === "native" ? Translation.tr("The Hub manages lighting.") : ""
+        }
+
+        ComboBox {
+            id: lighting
+            Layout.fillWidth: true
+            Accessible.name: Translation.tr("Keyboard lighting effect")
+            currentIndex: -1
+            displayText: currentIndex < 0 ? Translation.tr("Select a lighting effect") : currentText
+            enabled: !root.busy
+            model: [
+                Translation.tr("Static"), Translation.tr("Breathing"), Translation.tr("Color Cycle"),
+                Translation.tr("Reactive Line"), Translation.tr("Raindrops"), Translation.tr("Color Wheel"),
+                Translation.tr("Reactive Ripples"), Translation.tr("Twinkling Stars"), Translation.tr("Retro Snake"),
+                Translation.tr("Neon Stream"), Translation.tr("Reaction Single Key"), Translation.tr("Sinewave"),
+                Translation.tr("Color Windmill"), Translation.tr("Color Waterfall"), Translation.tr("Blossom"),
+                Translation.tr("Static Per Key"), Translation.tr("Off")
+            ]
+        }
+
+        Button {
+            text: Translation.tr("Apply lighting effect")
+            enabled: !root.busy && lighting.currentIndex >= 0
+            onClicked: root.run(["lighting", String(lighting.currentIndex)])
+        }
+    }
+
+    ContentSection {
+        icon: "music_note"
+        title: Translation.tr("Music lighting")
+
+        ComboBox {
+            id: audio
+            Layout.fillWidth: true
+            Accessible.name: Translation.tr("Music effect")
+            enabled: !root.busy
+            model: [
+                Translation.tr("Current Hub effect"), Translation.tr("Audio dance - soft"),
+                Translation.tr("Dazzling - rock"), Translation.tr("Clouds rise and snow fly - routine"),
+                Translation.tr("Light Field Change - voice"), Translation.tr("The gurgling stream - regular"),
+                Translation.tr("Blooming - passion"), Translation.tr("Pearl falling jade plate - rock"),
+                Translation.tr("Clouds follow the moon - passion"), Translation.tr("Mountains and Flowing Waters - regular"),
+                Translation.tr("Raining like silk - regular")
+            ]
+        }
 
         RowLayout {
             Layout.fillWidth: true
@@ -50,6 +119,7 @@ ContentPage {
             SpinBox {
                 id: gain
                 Accessible.name: Translation.tr("Gain factor")
+                enabled: !root.busy
                 from: 5
                 to: 20
                 value: 19
@@ -66,30 +136,58 @@ ContentPage {
             StyledSpinBox {
                 id: smoothness
                 Accessible.name: Translation.tr("Smoothness")
+                enabled: !root.busy
                 from: 1
                 to: 12
                 value: 8
             }
         }
 
-        RowLayout {
+        Button {
+            text: Translation.tr("Apply music effect")
+            enabled: !root.busy
+            onClicked: root.run(["audio", String(audio.currentIndex - 1), String(gain.value), String(smoothness.value)])
+        }
+    }
+
+    ContentSection {
+        icon: "tune"
+        title: Translation.tr("Kreo KB Hub editors")
+
+        StyledText {
             Layout.fillWidth: true
-            Button {
-                text: Translation.tr("Apply")
-                Accessible.name: text
-                enabled: !applyTuning.running
-                onClicked: {
-                    root.status = "";
-                    applyTuning.command = [root.control, String(gain.value), String(smoothness.value)];
-                    applyTuning.running = true;
+            wrapMode: Text.WordWrap
+            text: Translation.tr("Opening an editor lets the Hub manage lighting. Apply an effect here to restore automatic control.")
+        }
+
+        Flow {
+            Layout.fillWidth: true
+            spacing: 8
+
+            Repeater {
+                model: [
+                    { section: "lighting", label: Translation.tr("Colors and per-key lighting") },
+                    { section: "audio", label: Translation.tr("Music colors and brightness") },
+                    { section: "keys", label: Translation.tr("Key assignments and profiles") },
+                    { section: "macros", label: Translation.tr("Macro editor") },
+                    { section: "device", label: Translation.tr("Device settings") }
+                ]
+
+                Button {
+                    required property var modelData
+                    text: modelData.label
+                    enabled: !root.busy
+                    onClicked: root.run(["open", modelData.section])
                 }
             }
-            StyledText {
-                Layout.fillWidth: true
-                text: root.status
-                wrapMode: Text.WordWrap
-                Accessible.role: Accessible.StaticText
-            }
         }
+    }
+
+    StyledText {
+        Layout.fillWidth: true
+        visible: root.busy || root.status !== ""
+        wrapMode: Text.WordWrap
+        text: root.busy ? Translation.tr("Contacting Kreo KB Hub…") : root.status
+        Accessible.role: Accessible.StaticText
     }
 }

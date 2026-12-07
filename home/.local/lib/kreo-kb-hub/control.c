@@ -1,5 +1,6 @@
 #define WIN32_LEAN_AND_MEAN
 #include <windows.h>
+#include <commctrl.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -73,11 +74,54 @@ static BOOL slider(HWND hwnd, int step, int last)
     return click(hwnd, inset + MulDiv(rect.right - 2 * inset, step, last), inset);
 }
 
+static int section_y(const char *section)
+{
+    if (!strcmp(section, "device")) return 110;
+    if (!strcmp(section, "keys")) return 168;
+    if (!strcmp(section, "lighting")) return 226;
+    if (!strcmp(section, "audio")) return 284;
+    if (!strcmp(section, "macros")) return 342;
+    return 0;
+}
+
+static BOOL navigate(HWND root, int y)
+{
+    return button(control(root, "Button", 7, y, 51, 51, 0));
+}
+
+static BOOL select_preset(HWND root, int y, int index, DWORD_PTR expected_count)
+{
+    if (!navigate(root, y)) return FALSE;
+    HWND tree = NULL;
+    DWORD_PTR count = 0, item, selected;
+    /* The Hub can populate its effect tree after the navigation message returns. */
+    for (int attempt = 0; attempt < 20; ++attempt) {
+        tree = control(root, WC_TREEVIEWA, 66, 100, 218, 620, 2433);
+        if (tree && send(tree, TVM_GETCOUNT, 0, 0, &count) && count) break;
+        Sleep(50);
+    }
+    if (count != expected_count) return FALSE;
+    if (!send(tree, TVM_GETNEXTITEM, TVGN_ROOT, 0, &item)) return FALSE;
+    for (int i = 0; i < index; ++i)
+        if (!item || !send(tree, TVM_GETNEXTITEM, TVGN_NEXT, item, &item))
+            return FALSE;
+    return item && send(tree, TVM_SELECTITEM, TVGN_CARET, item, NULL) &&
+        send(tree, TVM_GETNEXTITEM, TVGN_CARET, 0, &selected) && selected == item;
+}
+
+static BOOL toggle_audio(HWND root)
+{
+    if (!navigate(root, section_y("audio"))) return FALSE;
+    HWND toggle = control(root, "Button", 718, 483, 45, 18, 0);
+    RECT rect;
+    return toggle && GetClientRect(toggle, &rect) &&
+        click(toggle, rect.right / 2, rect.bottom / 2);
+}
+
 static BOOL tune(HWND root, int gain, int smoothness)
 {
-    HWND music = control(root, "Button", 7, 284, 51, 51, 0);
-    if (!button(music)) return FALSE;
-    if (!control(root, "SysTreeView32", 66, 100, 218, 620, 2433)) return FALSE;
+    if (!navigate(root, section_y("audio"))) return FALSE;
+    if (!control(root, WC_TREEVIEWA, 66, 100, 218, 620, 2433)) return FALSE;
     HWND gain_control = control(root, "AfxWnd90su", 376, 665, 220, 12, 104);
     if (!gain_control) {
         HWND advanced = control(root, "Button", 336, 632, 14, 14, 0);
@@ -121,17 +165,33 @@ static long number(const char *text)
 
 int main(int argc, char **argv)
 {
-    BOOL tray = argc == 2 && !strcmp(argv[1], "tray");
-    long gain = argc == 3 ? number(argv[1]) : -1;
-    long smoothness = argc == 3 ? number(argv[2]) : -1;
-    if (!tray && (gain < 5 || gain > 20 || smoothness < 1 || smoothness > 12)) {
-        fputs("Enter gain from 0.5 to 2.0 (in tenths) and smoothness from 1 to 12.\n", stderr);
+    const char *command = argc > 1 ? argv[1] : "";
+    BOOL tray = argc == 2 && !strcmp(command, "tray");
+    BOOL toggle = argc == 2 && !strcmp(command, "toggle-audio");
+    int section = argc >= 3 ? section_y(argv[2]) : 0;
+    BOOL open = argc == 3 && !strcmp(command, "open") && section;
+    int count = section == 284 ? 10 : section == 226 ? 17 : 0;
+    long index = argc == 4 ? number(argv[3]) : -1;
+    BOOL preset = !strcmp(command, "preset") && index >= 0 && index < count;
+    long gain = argc == 4 ? number(argv[2]) : -1;
+    long smoothness = argc == 4 ? number(argv[3]) : -1;
+    BOOL tuning = !strcmp(command, "tune") &&
+        gain >= 5 && gain <= 20 && smoothness >= 1 && smoothness <= 12;
+    if (!tray && !toggle && !open && !preset && !tuning) {
+        fputs("Invalid Kreo command or setting.\n", stderr);
         return 2;
     }
     for (int attempt = 0; attempt < (tray ? 50 : 1); ++attempt) {
         HWND hub = FindWindowA("#32770", "Kreo KB Hub");
         if (hub) {
-            if (!tray && tune(hub, (int)gain, (int)smoothness)) return 0;
+            if (tuning && tune(hub, (int)gain, (int)smoothness)) return 0;
+            if (preset && select_preset(hub, section, (int)index, count)) return 0;
+            if (toggle && toggle_audio(hub)) return 0;
+            if (open && navigate(hub, section)) {
+                ShowWindow(hub, SW_RESTORE);
+                SetForegroundWindow(hub);
+                if (IsWindowVisible(hub)) return 0;
+            }
             if (tray && close_to_tray(hub)) return 0;
         }
         if (tray) Sleep(200);
