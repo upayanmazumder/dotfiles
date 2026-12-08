@@ -43,6 +43,7 @@ python-dlib
 qt6-avif-image-plugin
 redhat-fonts
 redisinsight-bin
+rstudio-desktop-bin
 sddm-silent-theme
 seclists
 simgear
