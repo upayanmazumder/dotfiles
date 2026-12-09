@@ -56,6 +56,10 @@ The port excludes the upstream wallpaper, login screen, assistant integrations, 
 
 `usr/share/sddm/themes/silent/` holds only my changes to the [SilentSDDM](https://github.com/uiriansan/SilentSDDM) theme (GPL-3.0-or-later): a `sonder.conf` profile, a modified `metadata.desktop`, and one background image. Install the theme from the `sddm-silent-theme` package first.
 
+## React Native agent skills
+
+`scripts/maintenance/install-rn-skills.sh` downloads 19 MIT-licensed agent skills into `~/.agents/skills` at pinned commits. The repo does not contain the skill files. Sources: [vercel-labs/agent-skills](https://github.com/vercel-labs/agent-skills), [callstackincubator/agent-skills](https://github.com/callstackincubator/agent-skills), [software-mansion-labs/skills](https://github.com/software-mansion-labs/skills), [MiniMax-AI/skills](https://github.com/MiniMax-AI/skills), [maikotrindade/awesome-react-native-skills](https://github.com/maikotrindade/awesome-react-native-skills), and [zakariaf/ReactNative-Skills](https://github.com/zakariaf/ReactNative-Skills).
+
 ## Images
 
 `home/.config/hypr/hyprlock/sonder-mountain-4k.jpg`, the matching SDDM background, and the GRUB theme background under `usr/share/grub/themes/sonder/` are images I chose for my own setup. Their original authors and licenses are not recorded here. Remove them if you reuse this repo and cannot confirm the rights.
