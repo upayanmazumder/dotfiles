@@ -24,7 +24,8 @@ menuentry '$title' --class cachyos --class gnu-linux --id 'cachyos-$image' {
 }
 ENTRY
 }
-echo 'set fallback="cachyos-stable"'
+# GRUB matches fallback only by number. This generator emits the first entries, so 1 is stable.
+echo 'set fallback="1"'
 emit_image latest "CachyOS - latest kernel $(image_version latest)"
 emit_image stable "CachyOS - stable fallback $(image_version stable)"
 cat <<'ENTRY'
