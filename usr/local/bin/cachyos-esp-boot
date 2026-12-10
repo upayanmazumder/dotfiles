@@ -1,0 +1,236 @@
+#!/bin/bash
+# Manage the two CachyOS kernel images on the ESP.
+#
+#   latest  The newest installed linux-cachyos kernel. The pacman hook
+#           writes it after each kernel update. GRUB boots it by default.
+#   stable  The last kernel that booted well from the latest image.
+#           Only "promote" writes it. A kernel update never touches it.
+#
+# Pacman removes the module tree of the old kernel during an upgrade.
+# "promote" saves the module tree of the stable kernel to $STATE, and
+# "restore-modules" puts it back, so the stable kernel can always load
+# its modules.
+#
+# Subcommands
+#   sync             build the lean initramfs and write the latest image
+#   promote          copy latest to stable after a good boot of latest
+#   restore-modules  restore saved module trees that pacman removed
+#   status           show both images and the running kernel
+#
+# Design rules
+#   * staging happens on the root filesystem, never on the ESP
+#   * an image is removed only after its replacement is staged and verified
+#   * sync never writes stable, and promote never writes latest
+#   * grub.cfg is generated to a temp file and renamed, so it is never partial
+set -euo pipefail
+
+ESP="${ESP_ROOT_OVERRIDE:-/boot/efi}"
+BASE="$ESP/EFI/cachyos-boot"
+VERSIONS_CFG="$ESP/grub/boot-versions.cfg"
+LEAN_CONF=/etc/mkinitcpio-lean.conf
+GRUBCFG="${GRUBCFG_OVERRIDE:-/boot/grub/grub.cfg}"
+STATE="${STATE_OVERRIDE:-/var/lib/cachyos-esp-boot}"
+STAGE_ROOT="${STAGE_ROOT:-/var/tmp}"
+MARKER=.cachyos-esp-boot-restored
+
+log() { echo "esp-boot: $*"; }
+die() { echo "esp-boot: $*" >&2; exit 1; }
+
+STAGE=""
+trap 'if [ -n "$STAGE" ]; then rm -rf "$STAGE"; fi' EXIT
+new_stage() { STAGE="$(mktemp -d "$STAGE_ROOT/cachyos-esp-boot.XXXXXX")"; }
+
+valid_kver() { [[ "$1" =~ ^[A-Za-z0-9._+-]+$ ]]; }
+
+image_version() {
+  local v
+  v="$(cat "$BASE/$1/version" 2>/dev/null || true)"
+  if valid_kver "$v"; then echo "$v"; else echo none; fi
+}
+
+# The kernel release that the linux-cachyos package owns.
+installed_kver() {
+  local f
+  f="$(pacman -Qlq linux-cachyos 2>/dev/null | grep -m1 -E '^/usr/lib/modules/[^/]+/vmlinuz$' || true)"
+  [ -n "$f" ] || die "linux-cachyos is not installed"
+  basename "$(dirname "$f")"
+}
+
+kib() { echo $(( ( $(stat -c %s "$1") + 1023 ) / 1024 )); }
+
+dir_kib() { du -sk "$1" 2>/dev/null | awk '{print $1}' || echo 0; }
+
+# Replace $BASE/$name with the files in $src (vmlinuz, initramfs, version).
+write_image() {
+  local name="$1" src="$2" dest="$BASE/$1"
+  local need_kb avail_kb old_kb
+  need_kb=$(( $(kib "$src/vmlinuz") + $(kib "$src/initramfs") + 4 ))
+  avail_kb=$(df -Pk "$ESP" | awk 'NR==2 {print $4}')
+  old_kb=0
+  [ -d "$dest" ] && old_kb=$(dir_kib "$dest")
+  if [ $(( avail_kb + old_kb )) -lt "$need_kb" ]; then
+    die "not enough space on the ESP for $name (need ${need_kb}KiB, have $(( avail_kb + old_kb ))KiB)"
+  fi
+  rm -rf "$dest"
+  mkdir -p "$dest"
+  cp -f "$src/initramfs" "$dest/initramfs"
+  cp -f "$src/vmlinuz" "$dest/vmlinuz"
+  sync
+  if ! cmp -s "$dest/vmlinuz" "$src/vmlinuz" || ! cmp -s "$dest/initramfs" "$src/initramfs"; then
+    rm -rf "$dest"
+    die "copy verification failed for the $name image; removed it"
+  fi
+  # The version file is written last. It marks the image as complete.
+  cp -f "$src/version" "$dest/version"
+  sync
+}
+
+publish_menu() {
+  local latest stable tmp
+  latest="$(image_version latest)"
+  stable="$(image_version stable)"
+  mkdir -p "$(dirname "$VERSIONS_CFG")"
+  tmp="$VERSIONS_CFG.new"
+  printf 'set cachyos_latest="%s"\nset cachyos_stable="%s"\n' "$latest" "$stable" > "$tmp"
+  grub-script-check "$tmp"
+  mv -f "$tmp" "$VERSIONS_CFG"
+
+  tmp="$GRUBCFG.new"
+  rm -f "$tmp"
+  if ! grub-mkconfig -o "$tmp" >/dev/null 2>&1 \
+     || [ ! -s "$tmp" ] \
+     || ! grep -q "id 'cachyos-latest'" "$tmp"; then
+    rm -f "$tmp"
+    die "grub-mkconfig failed; $GRUBCFG is unchanged"
+  fi
+  mv -f "$tmp" "$GRUBCFG"
+  sync
+  log "menu: latest=$latest stable=$stable"
+}
+
+restore_modules() {
+  local saved ver dest
+  [ -d "$STATE/modules" ] || return 0
+  for saved in "$STATE"/modules/*/; do
+    [ -d "$saved" ] || continue
+    ver="$(basename "$saved")"
+    dest="/usr/lib/modules/$ver"
+    [ -f "$dest/vmlinuz" ] && continue
+    # Pacman leaves a directory with only depmod output after an upgrade.
+    rm -rf "$dest.restore"
+    cp -a --reflink=auto "$saved" "$dest.restore"
+    touch "$dest.restore/$MARKER"
+    rm -rf "$dest"
+    mv "$dest.restore" "$dest"
+    log "restored /usr/lib/modules/$ver"
+  done
+}
+
+save_modules() {
+  local ver="$1" src="/usr/lib/modules/$1" old
+  [ -f "$src/vmlinuz" ] || die "$src is incomplete; cannot save it"
+  mkdir -p "$STATE/modules"
+  if [ ! -d "$STATE/modules/$ver" ]; then
+    rm -rf "$STATE/modules/$ver.new"
+    cp -a --reflink=auto "$src" "$STATE/modules/$ver.new"
+    rm -f "$STATE/modules/$ver.new/$MARKER"
+    mv "$STATE/modules/$ver.new" "$STATE/modules/$ver"
+    log "saved module tree of $ver"
+  fi
+  for old in "$STATE"/modules/*/; do
+    [ "$(basename "$old")" = "$ver" ] || rm -rf "$old"
+  done
+}
+
+# Remove module trees that this tool restored and that no image needs.
+prune_restored() {
+  local d ver keep_stable keep_installed running
+  keep_stable="$(image_version stable)"
+  keep_installed="$(installed_kver)"
+  running="$(uname -r)"
+  for d in /usr/lib/modules/*/; do
+    [ -f "$d/$MARKER" ] || continue
+    ver="$(basename "$d")"
+    case "$ver" in
+      "$keep_stable"|"$keep_installed"|"$running") continue ;;
+    esac
+    rm -rf "$d"
+    log "removed restored module tree $ver"
+  done
+}
+
+cmd_sync() {
+  local kver stage
+  [ -d "$BASE" ] || die "$BASE missing"
+  restore_modules
+  kver="$(installed_kver)"
+  valid_kver "$kver" || die "unexpected kernel release '$kver'"
+  [ -f "/usr/lib/modules/$kver/modules.dep" ] || depmod "$kver"
+
+  new_stage
+  stage="$STAGE"
+  log "building the lean initramfs for $kver"
+  mkinitcpio -c "$LEAN_CONF" -k "$kver" -g "$stage/initramfs" >/dev/null
+  cp -f "/usr/lib/modules/$kver/vmlinuz" "$stage/vmlinuz"
+  echo "$kver" > "$stage/version"
+  [ "$(stat -c %s "$stage/initramfs")" -gt 1048576 ] || die "staged initramfs looks too small"
+  [ -s "$stage/vmlinuz" ] || die "staged kernel is empty"
+
+  write_image latest "$stage"
+  publish_menu
+  log "latest image is now $kver; stable image stays $(image_version stable)"
+}
+
+cmd_promote() {
+  local latest booted stage
+  latest="$(image_version latest)"
+  [ "$latest" != none ] || die "no complete latest image"
+
+  booted="$(tr ' ' '\n' < /proc/cmdline | sed -n 's/^BOOT_IMAGE=//p')"
+  case "$booted" in
+    */EFI/cachyos-boot/latest/vmlinuz) ;;
+    *) log "not booted from the latest image ($booted); nothing to promote"; return 0 ;;
+  esac
+  [ "$(uname -r)" = "$latest" ] || {
+    log "running $(uname -r) but the latest image is $latest; nothing to promote"; return 0; }
+  # Taint flag D (128): the kernel had an oops during this boot.
+  if (( $(cat /proc/sys/kernel/tainted) & 128 )); then
+    log "the kernel had an oops during this boot; not promoting $latest"; return 0
+  fi
+  systemctl is-active --quiet multi-user.target || {
+    log "multi-user.target is not active; not promoting $latest"; return 0; }
+
+  save_modules "$latest"
+  if [ "$(image_version stable)" = "$latest" ] \
+     && cmp -s "$BASE/stable/vmlinuz" "$BASE/latest/vmlinuz" \
+     && cmp -s "$BASE/stable/initramfs" "$BASE/latest/initramfs"; then
+    log "stable image is already $latest"
+  else
+    # Stage off the ESP, so the stable image is rewritten from a verified copy.
+    new_stage
+    stage="$STAGE"
+    cp -f "$BASE/latest/vmlinuz" "$BASE/latest/initramfs" "$BASE/latest/version" "$stage/"
+    cmp -s "$stage/vmlinuz" "$BASE/latest/vmlinuz" || die "staged kernel differs from the latest image"
+    write_image stable "$stage"
+    log "promoted $latest to the stable image"
+  fi
+  prune_restored
+  publish_menu
+}
+
+cmd_status() {
+  echo "running: $(uname -r)"
+  echo "booted:  $(tr ' ' '\n' < /proc/cmdline | sed -n 's/^BOOT_IMAGE=//p')"
+  echo "package: $(installed_kver)"
+  echo "latest:  $(image_version latest)"
+  echo "stable:  $(image_version stable)"
+  echo "saved modules: $(ls "$STATE/modules" 2>/dev/null | tr '\n' ' ')"
+}
+
+case "${1:-}" in
+  sync) cmd_sync ;;
+  promote) cmd_promote ;;
+  restore-modules) restore_modules ;;
+  status) cmd_status ;;
+  *) echo "usage: $0 {sync|promote|restore-modules|status}" >&2; exit 2 ;;
+esac

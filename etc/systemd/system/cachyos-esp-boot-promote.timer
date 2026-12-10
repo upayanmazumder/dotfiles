@@ -1,0 +1,9 @@
+[Unit]
+Description=Promote the latest CachyOS kernel image after 3 minutes of uptime
+
+[Timer]
+OnBootSec=3min
+AccuracySec=10s
+
+[Install]
+WantedBy=timers.target

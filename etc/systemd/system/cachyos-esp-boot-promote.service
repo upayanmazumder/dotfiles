@@ -1,0 +1,8 @@
+[Unit]
+Description=Promote the latest CachyOS kernel image to stable after a good boot
+After=multi-user.target
+ConditionPathIsDirectory=/boot/efi/EFI/cachyos-boot
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/bin/cachyos-esp-boot promote

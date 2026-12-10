@@ -1,0 +1,21 @@
+#!/bin/bash
+# Stop a pacman transaction before it starts when the root filesystem is
+# almost full. On 2026-12-10 a full Btrfs filesystem stopped an upgrade
+# halfway. The kernel hooks did not run, and files were left empty.
+set -euo pipefail
+
+min_gib=10
+
+if [ "$(stat -f -c %T /)" = btrfs ]; then
+  free_b="$(btrfs filesystem usage -b / 2>/dev/null | awk '/Free \(estimated\):/ {print $3; exit}')"
+else
+  free_b="$(( $(df -Pk / | awk 'NR==2 {print $4}') * 1024 ))"
+fi
+[[ "$free_b" =~ ^[0-9]+$ ]] || { echo "space-guard: cannot read free space on /; continuing"; exit 0; }
+
+free_gib=$(( free_b / 1024 / 1024 / 1024 ))
+if [ "$free_gib" -lt "$min_gib" ]; then
+  echo "space-guard: only ${free_gib}GiB free on / (need ${min_gib}GiB)."
+  echo "space-guard: free disk space, then run pacman again."
+  exit 1
+fi

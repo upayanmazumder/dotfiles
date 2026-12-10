@@ -1,0 +1,15 @@
+[Unit]
+Description=Restore the saved module tree of the running CachyOS kernel
+DefaultDependencies=no
+RequiresMountsFor=/usr/lib/modules /var/lib/cachyos-esp-boot
+After=systemd-remount-fs.service
+Before=systemd-udev-trigger.service systemd-modules-load.service sysinit.target
+ConditionPathExists=!/usr/lib/modules/%v/vmlinuz
+ConditionPathIsDirectory=/var/lib/cachyos-esp-boot/modules/%v
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/bin/cachyos-esp-boot restore-modules
+
+[Install]
+WantedBy=sysinit.target
