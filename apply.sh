@@ -108,7 +108,7 @@ apply_etc() {
     while IFS= read -r src; do
       rel="${src#"$SCRIPT_DIR"/}"
       case "$rel" in
-        etc/default/grub|etc/mkinitcpio-lean.conf|etc/grub.d/*|etc/pacman.d/hooks/zz-cachyos-*|usr/local/bin/cachyos-*)
+        etc/default/grub|etc/mkinitcpio-lean.conf|etc/grub.d/*|etc/pacman.d/hooks/*-cachyos-*|etc/systemd/system/cachyos-esp-boot-*|usr/local/bin/cachyos-*)
           log "  skipped boot-managed $rel (separate host-specific review required)"
           continue ;;
       esac

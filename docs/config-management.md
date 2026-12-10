@@ -188,14 +188,31 @@ Hyprlock media helpers use `playerctl`, ImageMagick (`magick`), and `curl`. End-
 
 The system mirror does not contain the third-party GRUB theme `astronaut`, the SDDM theme `pixel-night-city`, or the SKLauncher JAR. Review these dependencies before installing the related files on another machine. The conflicting GPU drop-in is archived. The new driver mask applies after a reload or reboot, not to the running driver.
 
-## Custom GRUB and ESP slots
+## Custom GRUB and ESP kernel images
 
 Firmware entry `0002` loads `EFI/cachyos/grubx64-custom.efi`. Its prefix points to `/grub` on ESP UUID `0281-97BB`.
 The active menu is `/boot/efi/grub/grub.cfg`, not `/boot/grub/grub.cfg`.
-The menu reads `/boot/efi/grub/slot.cfg`. It currently selects `cachyos-esp-b`.
 
-`usr/local/bin/cachyos-esp-boot-sync` publishes kernels to the inactive slot and updates both selectors.
-Its Pacman hook runs after `linux-cachyos` updates. Keep both slots and the recovery entry.
+The ESP holds two CachyOS kernel images in `EFI/cachyos-boot`:
+
+- `latest` holds the newest installed `linux-cachyos`. GRUB boots it by default.
+- `stable` holds the last kernel that booted well from `latest`. GRUB uses it as the fallback entry.
+
+`usr/local/bin/cachyos-esp-boot sync` writes `latest`. Its Pacman hook runs after `linux-cachyos` updates. It never writes `stable`.
+`cachyos-esp-boot-promote.timer` runs `cachyos-esp-boot promote` 3 minutes after boot.
+It copies `latest` to `stable` only when the system booted from `latest`, reached `multi-user.target`, and had no kernel oops.
+Each image directory has a `version` file. The tool writes the versions to `/boot/efi/grub/boot-versions.cfg`, and the menu titles show them.
+
+Pacman deletes the module tree of the old kernel during an upgrade. Without it, the stable kernel cannot load its drivers.
+`promote` saves the stable module tree to `/var/lib/cachyos-esp-boot/modules` as a Btrfs reflink copy.
+`sync` and the early boot unit `cachyos-esp-boot-modules.service` restore it to `/usr/lib/modules`.
+Restored trees contain `.cachyos-esp-boot-restored`. `promote` removes them when no image needs them.
+Run `cachyos-esp-boot status` to see the running kernel and both images.
+
+`00-cachyos-space-guard.hook` stops a Pacman transaction before it starts when `/` has less than 10 GiB free.
+On 2026-12-10 a full Btrfs filesystem stopped an upgrade halfway. The depmod, mkinitcpio, and ESP hooks did not run.
+
+The `Emergency TTY` entry uses an old 7.3.4 kernel in `EFI/cachyos-recovery`. Its modules are not installed, so only drivers in its initramfs work.
 `cachyos-grub-resync` embeds FAT, graphics, font, PNG, and Windows chainloader modules in the custom EFI image.
 It copies existing astronaut assets to `/boot/efi/grub/themes/astronaut`.
 The theme assets, kernels, initramfs files, and EFI binaries remain outside Git.
