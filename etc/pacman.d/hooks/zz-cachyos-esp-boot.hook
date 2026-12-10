@@ -5,6 +5,6 @@ Type = Package
 Target = linux-cachyos
 
 [Action]
-Description = Syncing CachyOS kernel to inactive ESP boot slot...
+Description = Writing the latest CachyOS kernel image to the ESP...
 When = PostTransaction
-Exec = /usr/local/bin/cachyos-esp-boot-sync
+Exec = /usr/local/bin/cachyos-esp-boot sync

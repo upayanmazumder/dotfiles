@@ -1,24 +1,32 @@
 #!/bin/sh
+# Menu for the older loader (EFI/cachyos/grubx64.efi, /boot/grub/grub.cfg).
+# latest is the newest linux-cachyos. stable is the last kernel that booted
+# well from latest. /usr/local/bin/cachyos-esp-boot writes both images.
 set -eu
 . /etc/default/grub
-case "$GRUB_DEFAULT" in
-  cachyos-esp-a) active=a; previous=b ;;
-  cachyos-esp-b) active=b; previous=a ;;
-  *) echo 'Cannot determine active ESP slot' >&2; exit 1 ;;
-esac
-emit_slot() {
-    slot="$1"; title="$2"
+images=/boot/efi/EFI/cachyos-boot
+image_version() {
+    v="$(cat "$images/$1/version" 2>/dev/null || true)"
+    case "$v" in
+        ''|*[!A-Za-z0-9._+-]*) echo unknown ;;
+        *) echo "$v" ;;
+    esac
+}
+emit_image() {
+    image="$1"; title="$2"
     cat <<ENTRY
-menuentry '$title' --class cachyos --class gnu-linux --id 'cachyos-esp-$slot' {
+menuentry '$title' --class cachyos --class gnu-linux --id 'cachyos-$image' {
     insmod part_gpt
     insmod fat
     search --no-floppy --fs-uuid --set=root 0281-97BB
-    linux /EFI/cachyos-boot/slot-$slot/vmlinuz root=UUID=4ee3417c-1618-45ac-9e95-463c34adf9e8 rw rootflags=subvol=@ ${GRUB_CMDLINE_LINUX:-} ${GRUB_CMDLINE_LINUX_DEFAULT:-}
-    initrd /EFI/cachyos-boot/slot-$slot/initramfs
+    linux /EFI/cachyos-boot/$image/vmlinuz root=UUID=4ee3417c-1618-45ac-9e95-463c34adf9e8 rw rootflags=subvol=@ ${GRUB_CMDLINE_LINUX:-} ${GRUB_CMDLINE_LINUX_DEFAULT:-}
+    initrd /EFI/cachyos-boot/$image/initramfs
 }
 ENTRY
 }
-emit_slot "$active" 'CachyOS Linux'
+echo 'set fallback="cachyos-stable"'
+emit_image latest "CachyOS - latest kernel $(image_version latest)"
+emit_image stable "CachyOS - stable fallback $(image_version stable)"
 cat <<'ENTRY'
 menuentry 'Windows Boot Manager' --class windows --id 'windows' {
     insmod part_gpt
@@ -27,10 +35,7 @@ menuentry 'Windows Boot Manager' --class windows --id 'windows' {
     chainloader /EFI/Microsoft/Boot/bootmgfw.efi
 }
 submenu 'Recovery and advanced options' --id 'cachyos-recovery-options' {
-ENTRY
-emit_slot "$previous" 'Previous CachyOS kernel'
-cat <<'ENTRY'
-menuentry 'Emergency recovery (TTY)' --class cachyos --id 'cachyos-recovery' {
+menuentry 'Emergency TTY - old 7.3.4 kernel, limited drivers' --class cachyos --id 'cachyos-recovery' {
     insmod part_gpt
     insmod fat
     search --no-floppy --fs-uuid --set=root 0281-97BB
