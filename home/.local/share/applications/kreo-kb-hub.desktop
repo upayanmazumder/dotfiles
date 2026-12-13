@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Kreo KB Hub
+Comment=Show the Kreo Swarm 75 keyboard software
+Exec=kreo-kb-hub-control show
+Icon=A1E8_appico.0
+Terminal=false
+Categories=Settings;HardwareSettings;
+Keywords=Kreo;Swarm;keyboard;RGB;lighting;
+StartupWMClass=oemdrv.exe

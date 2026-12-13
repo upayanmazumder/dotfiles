@@ -136,9 +136,16 @@ static BOOL tune(HWND root, int gain, int smoothness)
         slider(smooth_control, smoothness - 1, 11);
 }
 
+/* The Hub shows only a full-window "connect your device" page until it finds
+ * the keyboard. The navigation bar exists only when a keyboard is connected. */
+static HWND global_button(HWND root)
+{
+    return control(root, "Button", 7, 110, 51, 51, 0);
+}
+
 static BOOL close_to_tray(HWND root)
 {
-    HWND global = control(root, "Button", 7, 110, 51, 51, 0);
+    HWND global = global_button(root);
     if (!global) return FALSE;
     if (!IsWindowVisible(root)) return TRUE;
     if (!button(global) ||
@@ -168,6 +175,9 @@ int main(int argc, char **argv)
     const char *command = argc > 1 ? argv[1] : "";
     BOOL tray = argc == 2 && !strcmp(command, "tray");
     BOOL toggle = argc == 2 && !strcmp(command, "toggle-audio");
+    BOOL status = argc == 2 && !strcmp(command, "status");
+    BOOL show = argc == 2 && !strcmp(command, "show");
+    BOOL wait_device = argc == 2 && !strcmp(command, "wait-device");
     int section = argc >= 3 ? section_y(argv[2]) : 0;
     BOOL open = argc == 3 && !strcmp(command, "open") && section;
     int count = section == 284 ? 10 : section == 226 ? 17 : 0;
@@ -177,13 +187,46 @@ int main(int argc, char **argv)
     long smoothness = argc == 4 ? number(argv[3]) : -1;
     BOOL tuning = !strcmp(command, "tune") &&
         gain >= 5 && gain <= 20 && smoothness >= 1 && smoothness <= 12;
-    if (!tray && !toggle && !open && !preset && !tuning) {
+    if (!tray && !toggle && !open && !preset && !tuning && !status && !show && !wait_device) {
         fputs("Invalid Kreo command or setting.\n", stderr);
         return 2;
     }
-    for (int attempt = 0; attempt < (tray ? 50 : 1); ++attempt) {
+    if (wait_device) {
+        /* Exit 0 when the keyboard connects, 1 when the Hub closes. */
+        HWND hub;
+        while ((hub = FindWindowA("#32770", "Kreo KB Hub"))) {
+            if (global_button(hub)) return 0;
+            Sleep(1000);
+        }
+        return 1;
+    }
+    BOOL no_device = FALSE;
+    int hidden_for = -1;
+    for (int attempt = 0; attempt < (tray || show ? 50 : 1); ++attempt) {
         HWND hub = FindWindowA("#32770", "Kreo KB Hub");
         if (hub) {
+            if (status) {
+                puts(global_button(hub) ? "ready" : "disconnected");
+                return 0;
+            }
+            if (show) {
+                ShowWindow(hub, SW_RESTORE);
+                SetForegroundWindow(hub);
+                if (IsWindowVisible(hub)) return 0;
+            }
+            /* Without a keyboard the Hub can only ask for one. The Hub shows that
+             * page after it starts, so hide it when it appears and confirm it
+             * stays hidden for one second. The service applies the saved mode
+             * when the keyboard connects. */
+            if (tray && !global_button(hub)) {
+                no_device = TRUE;
+                if (IsWindowVisible(hub)) {
+                    ShowWindow(hub, SW_HIDE);
+                    hidden_for = 0;
+                } else if (hidden_for >= 0 && ++hidden_for >= 5) {
+                    return 3;
+                }
+            }
             if (tuning && tune(hub, (int)gain, (int)smoothness)) return 0;
             if (preset && select_preset(hub, section, (int)index, count)) return 0;
             if (toggle && toggle_audio(hub)) return 0;
@@ -194,8 +237,13 @@ int main(int argc, char **argv)
             }
             if (tray && close_to_tray(hub)) return 0;
         }
-        if (tray) Sleep(200);
+        if (tray || show) Sleep(200);
     }
+    if (show || status) {
+        fputs("Kreo KB Hub is not running.\n", stderr);
+        return 1;
+    }
+    if (tray && no_device) return 3;
     fputs("Kreo KB Hub controls are unavailable. Check that the Hub and Swarm 75 are connected.\n", stderr);
     return 1;
 }

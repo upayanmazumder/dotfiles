@@ -73,16 +73,28 @@ if [[ ${1:-} == run ]]; then
     shift
     "$@" &
     hub=$!
-    "$0" tray
+    # Exit status 3: no keyboard yet. The Hub stays hidden until one connects.
+    connected=1
+    "$0" tray || { status=$?; (( status == 3 )) || exit "$status"; connected=0; }
     systemd-notify --ready
 
     misses=0
     while kill -0 "$hub" 2>/dev/null; do
+        if (( ! connected )); then
+            printf 'Waiting for the Kreo keyboard.\n' >&2
+            "$0" wait-device || break
+            "$0" resume
+            connected=1 misses=0
+            continue
+        fi
         sleep 3
         if ! kill -0 "$hub" 2>/dev/null; then break; fi
         if [[ -f "$settings" ]]; then read -r mode _ < "$settings"; else mode=audio; fi
         if [[ $mode != audio ]] || capture_present; then
             misses=0
+        elif [[ $("$0" status) != ready ]]; then
+            # The Hub stops capture while the keyboard is off or asleep.
+            connected=0
         elif (( ++misses == 3 )); then
             printf 'Kreo KB Hub lost playback capture. Restarting the Hub.\n' >&2
             exit 1
@@ -90,6 +102,15 @@ if [[ ${1:-} == run ]]; then
     done
     wait "$hub"
     exit
+fi
+
+if [[ ${1:-} == show && $# == 1 ]]; then
+    # Desktop launcher: start the service if needed, then show its Hub window.
+    if ! systemctl --user start kreo-kb-hub.service; then
+        notify-send -a 'Kreo KB Hub' -i A1E8_appico.0 'Kreo KB Hub did not start' \
+            'Run: journalctl --user -u kreo-kb-hub' || true
+        exit 1
+    fi
 fi
 
 if [[ ${1:-} == get && $# == 1 ]]; then
@@ -100,18 +121,23 @@ if [[ ${1:-} == get && $# == 1 ]]; then
 fi
 
 if [[ ${1:-} == wait-ready && $# == 1 ]]; then
+    # Swarm 75: 2.4 GHz receiver 3554:fa09 or USB cable 258a:010c (Cfg in Dev/kb/*/KB.ini).
+    # The Hub can start without the keyboard. A connected keyboard must be accessible first.
+    shopt -s nullglob
     for ((attempt = 0; attempt < 15; ++attempt)); do
-        for node in /sys/bus/hid/devices/{0003:3151:3020,0003:258A:010C}.*/hidraw/hidraw*; do
+        ready=1
+        for node in /sys/bus/hid/devices/{0003:3554:FA09,0003:258A:010C}.*/hidraw/hidraw*; do
             device="/dev/${node##*/}"
-            if [[ -c "$device" && -r "$device" && -w "$device" ]] &&
-                timeout 2 xprop -root >/dev/null 2>&1 &&
-                timeout 2 pactl get-default-sink >/dev/null 2>&1; then
-                exit 0
-            fi
+            [[ -r "$device" && -w "$device" ]] || ready=0
         done
+        if (( ready )) &&
+            timeout 2 xprop -root >/dev/null 2>&1 &&
+            timeout 2 pactl get-default-sink >/dev/null 2>&1; then
+            exit 0
+        fi
         sleep 1
     done
-    printf 'Waiting for the Kreo keyboard, XWayland, or playback output.\n' >&2
+    printf 'Waiting for keyboard access, XWayland, or playback output.\n' >&2
     exit 1
 fi
 
@@ -126,8 +152,22 @@ fi
 load_settings
 case "${1:-}:$#" in
     tray:1)
-        "$controller" tray
+        "$controller" tray || exit
         if [[ $mode != native ]]; then apply_effect "$mode"; fi
+        ;;
+    resume:1)
+        if [[ $mode != native ]]; then apply_effect "$mode"; fi
+        ;;
+    status:1)
+        "$controller" status
+        ;;
+    wait-device:1)
+        # Release the lock. Settings changes must not wait for the keyboard.
+        exec 9>&-
+        exec "$controller" wait-device
+        ;;
+    show:1)
+        "$controller" show
         ;;
     open:2)
         "$controller" open "$2"
