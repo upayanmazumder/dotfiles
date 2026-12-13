@@ -61,6 +61,11 @@ ApplicationWindow {
             component: "modules/settings/ServicesConfig.qml"
         },
         {
+            name: Translation.tr("Campus Wi-Fi"),
+            icon: "wifi",
+            component: "modules/settings/CampusWifiConfig.qml"
+        },
+        {
             name: Translation.tr("Kreo"),
             icon: "keyboard",
             component: "modules/settings/KreoConfig.qml"

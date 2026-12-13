@@ -1,0 +1,17 @@
+[Unit]
+Description=Campus Wi-Fi portal sign-in
+Documentation=file://%h/dev/upayanmazumder/dotfiles/docs/campus-wifi.md
+StartLimitIntervalSec=300
+StartLimitBurst=5
+
+[Service]
+Type=exec
+ExecStart=%h/.local/bin/campus-portal run
+ExecReload=/bin/kill -HUP $MAINPID
+Restart=on-failure
+RestartSec=10
+UMask=0077
+NoNewPrivileges=yes
+
+[Install]
+WantedBy=default.target

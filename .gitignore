@@ -1,4 +1,5 @@
 .apply-backups/
+campus-portal/target/
 # Machine-local credentials and identity must never be added to this checkout.
 home/.ssh/
 home/.config/git/allowed_signers

@@ -19,5 +19,10 @@ python3 -B -m unittest discover -s tests -p 'test_*.py' -v
 printf '%s\n' '== Python tests =='
 python3 -B -m unittest discover -s scripts/sync -p 'test_*.py' -v
 
+printf '%s\n' '== Campus Wi-Fi sign-in =='
+cargo fmt --manifest-path campus-portal/Cargo.toml --check
+cargo clippy --manifest-path campus-portal/Cargo.toml --locked --all-targets -- -D warnings
+cargo test --manifest-path campus-portal/Cargo.toml --locked
+
 printf '%s\n' '== Plymouth unit tests =='
 bash plymouth-obsidian/tests/unit_tests.sh
