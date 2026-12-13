@@ -29,7 +29,8 @@ Do not use for: refactoring, writing scripts from scratch, debugging business lo
 
 This machine is Sonder. Its dotfiles repository is `$HOME/dev/upayanmazumder/dotfiles`.
 Serenade has its own repository, `$HOME/dev/upayanmazumder/dotfiles-serenade`.
-Use the repository of the machine that you change. Never copy files between the two repositories without review.
+Syn, the Raspberry Pi 5, has its own repository, `$HOME/dev/upayanmazumder/dotfiles-syn`.
+Use the repository of the machine that you change. Never copy files between these repositories without review.
 This rule applies to every AI-agent change, not only package updates.
 
 - Mirror relevant persistent system and desktop changes in that repository during the same task.
