@@ -27,7 +27,9 @@ Do not use for: refactoring, writing scripts from scratch, debugging business lo
 <!-- dotfiles-tracking -->
 # Track relevant system changes
 
-The dotfiles repository is `$HOME/dev/upayanmazumder/dotfiles`.
+This machine is Sonder. Its dotfiles repository is `$HOME/dev/upayanmazumder/dotfiles`.
+Serenade has its own repository, `$HOME/dev/upayanmazumder/dotfiles-serenade`.
+Use the repository of the machine that you change. Never copy files between the two repositories without review.
 This rule applies to every AI-agent change, not only package updates.
 
 - Mirror relevant persistent system and desktop changes in that repository during the same task.
