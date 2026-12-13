@@ -25,7 +25,6 @@ const EVENT_SETTLE: Duration = Duration::from_millis(1500);
 const CONFIRM_ATTEMPTS: u32 = 4;
 const CONFIRM_SPACING: Duration = Duration::from_secs(1);
 const NEEDS_CREDENTIALS_RECHECK: Duration = Duration::from_secs(300);
-const REJECTED_RECHECK: Duration = Duration::from_secs(600);
 const ERROR_RETRY: Duration = Duration::from_secs(15);
 const PAUSED_RECHECK: Duration = Duration::from_secs(3600);
 const CONNECTING_RECHECK: Duration = Duration::from_secs(5);
@@ -320,24 +319,17 @@ impl Engine {
             }
         };
         let fingerprint = credentials.fingerprint();
-        match self.gate.check(fingerprint, Instant::now()) {
-            Gate::Allowed => {}
-            Gate::Rejected => {
-                self.publish(
-                    State::CredentialsRejected,
-                    "The portal refused the saved credentials. Update them in Settings.",
-                    ssid,
-                );
-                return REJECTED_RECHECK;
-            }
-            Gate::Wait(left) => {
+        if let Gate::Wait(left) = self.gate.check(fingerprint, Instant::now()) {
+            if self.gate.refused(fingerprint) {
+                self.publish_refusal(left, ssid);
+            } else {
                 self.publish(
                     State::SigningIn,
                     "Waiting before the next sign-in attempt.",
                     ssid,
                 );
-                return left;
             }
+            return left;
         }
 
         self.publish(
@@ -358,14 +350,10 @@ impl Engine {
         };
         match outcome {
             Ok(SignInOutcome::Rejected) => {
-                warn!("the portal refused the credentials");
-                self.gate.on_rejected(fingerprint);
-                self.publish(
-                    State::CredentialsRejected,
-                    "The portal refused the saved credentials. Update them in Settings.",
-                    ssid,
-                );
-                REJECTED_RECHECK
+                let wait = self.gate.on_rejected(fingerprint, Instant::now());
+                warn!(?wait, "the portal refused the credentials");
+                self.publish_refusal(wait, ssid);
+                wait
             }
             Ok(SignInOutcome::SessionLimit) => {
                 warn!("the account has the maximum number of sessions");
@@ -417,6 +405,14 @@ impl Engine {
             }
         }
         false
+    }
+
+    fn publish_refusal(&mut self, retry_in: Duration, ssid: Option<String>) {
+        let minutes = retry_in.as_secs().div_ceil(60);
+        let detail = format!(
+            "The portal refused the saved credentials. Retrying in {minutes} min. Check them in Settings."
+        );
+        self.publish(State::CredentialsRejected, &detail, ssid);
     }
 
     fn online(&mut self, ssid: Option<String>) {

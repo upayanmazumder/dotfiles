@@ -88,12 +88,15 @@ fn remaining(since: Option<Instant>, hold: Duration, now: Instant) -> Option<Dur
 pub enum Gate {
     Allowed,
     Wait(Duration),
-    /// The portal refused these exact credentials. New credentials or a reload clear this.
-    Rejected,
 }
 
 const FAILURE_BASE: Duration = Duration::from_secs(5);
 const FAILURE_MAX: Duration = Duration::from_secs(300);
+/// A refusal waits longer than other failures. While it restarts after the
+/// nightly outage, the portal can show its login page for valid credentials,
+/// so a refusal is never permanent.
+const REFUSAL_BASE: Duration = Duration::from_secs(60);
+const REFUSAL_MAX: Duration = Duration::from_secs(1800);
 /// The wait after the portal reports that the account has the maximum number of sessions.
 pub const SESSION_LIMIT_WAIT: Duration = Duration::from_secs(120);
 
@@ -101,15 +104,17 @@ pub const SESSION_LIMIT_WAIT: Duration = Duration::from_secs(120);
 #[derive(Debug, Default)]
 pub struct SignInGate {
     failures: u32,
+    refusals: u32,
     not_before: Option<Instant>,
-    rejected: Option<u64>,
+    refused: Option<u64>,
 }
 
 impl SignInGate {
     /// `fingerprint` identifies the credentials without keeping a copy of them.
+    /// Credentials other than the refused ones skip the refusal wait.
     pub fn check(&self, fingerprint: u64, now: Instant) -> Gate {
-        if self.rejected == Some(fingerprint) {
-            return Gate::Rejected;
+        if self.refused.is_some_and(|refused| refused != fingerprint) {
+            return Gate::Allowed;
         }
         match self.not_before {
             Some(at) if at > now => Gate::Wait(at - now),
@@ -118,8 +123,7 @@ impl SignInGate {
     }
 
     pub fn on_online(&mut self) {
-        self.failures = 0;
-        self.not_before = None;
+        *self = Self::default();
     }
 
     pub fn on_failure(&mut self, now: Instant) -> Duration {
@@ -133,8 +137,21 @@ impl SignInGate {
         self.not_before = Some(now + SESSION_LIMIT_WAIT);
     }
 
-    pub fn on_rejected(&mut self, fingerprint: u64) {
-        self.rejected = Some(fingerprint);
+    /// True when the portal refused these credentials since the last success.
+    pub fn refused(&self, fingerprint: u64) -> bool {
+        self.refused == Some(fingerprint)
+    }
+
+    /// Returns the wait before the same credentials are tried again.
+    pub fn on_rejected(&mut self, fingerprint: u64, now: Instant) -> Duration {
+        if self.refused != Some(fingerprint) {
+            self.refusals = 0;
+        }
+        self.refusals = self.refusals.saturating_add(1);
+        self.refused = Some(fingerprint);
+        let wait = backoff(REFUSAL_BASE, REFUSAL_MAX, self.refusals);
+        self.not_before = Some(now + wait);
+        wait
     }
 
     /// Clears every block. A reload from the settings page calls this.
@@ -284,16 +301,41 @@ mod tests {
     }
 
     #[test]
-    fn rejected_credentials_stay_blocked_until_changed_or_reset() {
+    fn refusals_back_off_but_never_block_permanently() {
         let now = Instant::now();
         let mut gate = SignInGate::default();
-        gate.on_rejected(7);
-        assert_eq!(
-            gate.check(7, now + Duration::from_secs(86_400)),
-            Gate::Rejected
-        );
+        assert_eq!(gate.on_rejected(7, now), REFUSAL_BASE);
+        assert_eq!(gate.check(7, now), Gate::Wait(REFUSAL_BASE));
+        assert_eq!(gate.check(7, now + REFUSAL_BASE), Gate::Allowed);
+        assert_eq!(gate.on_rejected(7, now), REFUSAL_BASE * 2);
+        for _ in 0..20 {
+            gate.on_rejected(7, now);
+        }
+        assert_eq!(gate.check(7, now), Gate::Wait(REFUSAL_MAX));
+        assert_eq!(gate.check(7, now + REFUSAL_MAX), Gate::Allowed);
+    }
+
+    #[test]
+    fn new_credentials_skip_the_refusal_wait() {
+        let now = Instant::now();
+        let mut gate = SignInGate::default();
+        gate.on_rejected(7, now);
         assert_eq!(gate.check(8, now), Gate::Allowed);
+        assert_eq!(
+            gate.on_rejected(8, now),
+            REFUSAL_BASE,
+            "a new refusal count starts"
+        );
         gate.reset();
+        assert_eq!(gate.check(8, now), Gate::Allowed);
+    }
+
+    #[test]
+    fn going_online_clears_refusals() {
+        let now = Instant::now();
+        let mut gate = SignInGate::default();
+        gate.on_rejected(7, now);
+        gate.on_online();
         assert_eq!(gate.check(7, now), Gate::Allowed);
     }
 

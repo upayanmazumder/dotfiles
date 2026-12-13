@@ -31,7 +31,7 @@ The daemon sends the credentials only when all of these are true:
 
 The daemon always sends the sign-in POST to the fixed portal address. A redirect cannot change that destination. Every success is confirmed by a probe that reaches the internet. The portal offers sign-in over plain HTTP only. Its HTTPS certificate chain is self-signed and cannot be verified.
 
-A refusal stops further attempts with the same credentials. This prevents a portal lockout. Saving new credentials, or selecting Sign in now, clears the block. Other failures back off from 5 seconds to 5 minutes.
+A refusal delays the next attempt with the same credentials. The delay starts at 1 minute and doubles to 30 minutes. This prevents a portal lockout. A refusal is never permanent. After the nightly outage, the portal can show its login page for valid credentials for a short time. On 2026-12-14 at 03:29 it did this once. Saving new credentials, or selecting Sign in now, clears the delay. Other failures back off from 5 seconds to 5 minutes.
 
 ## Network switching
 
@@ -50,6 +50,10 @@ It prefers a saved open campus profile and picks the strongest visible campus ne
 The campus portal and internet access stop from 01:30 to 03:30 local time. The Wi-Fi network stays available. The daemon keeps the association and does not send credentials while the portal is unreachable. It probes once a minute during the outage. From 03:28 to 03:50 it probes every 10 seconds and signs in again when the portal intercepts the probe.
 
 Change the window in `~/.config/campus-portal/config.json` with `outage_start` and `outage_end` in `HH:MM` format. Then run `campus-portal reload`.
+
+NetworkManager can drop and rejoin `T-VIT` many times during the outage. The daemon does not act during those cycles, because NetworkManager reconnects within its grace time.
+
+omp keeps waiting through the outage. `retry.maxRetries` is `40` in `home/.omp/agent/config.yml`. The retry delay doubles to 5 minutes, so 40 retries cover about 2.6 hours. A running omp request then continues when the internet returns. An omp process reads this setting when it starts, so restart older sessions once.
 
 ## Commands
 
