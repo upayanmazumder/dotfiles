@@ -30,9 +30,10 @@ The SSH configuration stays private and outside the synchronization allowlist.
 Do not copy its host addresses or identity paths into this repository.
 After a workstation restore, restore the local SSH alias and start Tailscale before connecting.
 Use fully qualified MagicDNS names in SSH `HostName` entries to avoid local hostname collisions.
-Keep aliases `sonder`, `serenade`, and `solace` in the same private file.
+Keep aliases `sonder`, `serenade`, `solace`, and `syn` in the same private file.
 Sonder uses OpenSSH port `2222` as user `upayan`. Serenade uses port `2022` as user `upayan`.
 Solace uses Termux port `8022` as user `u0_a482`, when its VPN and SSH server are active.
+Syn, the Raspberry Pi 5, uses port `22` as user `upayan` with key-only login. Its configuration lives in the private `upayanmazumder/dotfiles-syn` repository.
 Pin verified host keys before enabling `StrictHostKeyChecking yes`. Never disable host verification to repair connectivity.
 Keep SSH alive with `ServerAliveInterval 30` and `ServerAliveCountMax 3`. Keep agent forwarding disabled.
 Do not add static tailnet addresses to `/etc/hosts`. Tailscale manages peer DNS records.
