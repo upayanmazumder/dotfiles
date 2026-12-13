@@ -2,5 +2,6 @@
   "bip": "172.30.0.1/24",
   "default-address-pools": [
     { "base": "172.30.0.0/16", "size": 24 }
-  ]
+  ],
+  "insecure-registries": ["syn:5000", "100.87.79.32:5000"]
 }

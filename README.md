@@ -19,6 +19,8 @@ For persistent game presets and automatic glass rebuilds, follow [Gaming update 
 
 `campus-portal/` signs in to the open campus Wi-Fi portal and handles the nightly outage. Follow [Campus Wi-Fi sign-in](docs/campus-wifi.md) to install it and save the credentials.
 
+`/etc/docker/daemon.json` trusts the syn registry over the tailnet.
+
 ## Editing
 
 Edit a file in `home/` or `etc/` and test it on the machine. Both sync scripts show live differences without copying them. Use `--pull` with a mirror-relative path to import one file after reviewing it. `docs/machine.md` records machine-specific behavior.
