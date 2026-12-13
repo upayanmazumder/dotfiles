@@ -15,7 +15,7 @@ After a source change, run the `cargo install` command again. Then run `systemct
 
 ## Credentials
 
-Open Settings with Super+I and select Campus Wi-Fi. Enter the username and the password, then select Save. An empty password field keeps the saved password.
+Open Settings with Super+I and select Campus Wi-Fi. Enter the username and the password, then select Save. An empty password field keeps the saved password. The portal is case-sensitive, so enter the username exactly as the campus issued it.
 
 The settings page sends both values on stdin to `campus-portal credentials set`. They never appear in command arguments. The login keyring stores them through the Secret Service, under the attribute `service=campus-portal`. Git and the configuration file never contain them. PAM unlocks the keyring at the SDDM login. A locked keyring shows a prompt and delays the sign-in.
 

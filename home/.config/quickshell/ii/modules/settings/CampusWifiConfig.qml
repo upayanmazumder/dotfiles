@@ -163,7 +163,7 @@ ContentPage {
             Layout.fillWidth: true
             wrapMode: Text.WordWrap
             color: Appearance.colors.colSubtext
-            text: Translation.tr("The username and password stay in the login keyring. Leave the password empty to keep the saved one.")
+            text: Translation.tr("The portal is case-sensitive. The username and password stay in the login keyring. Leave the password empty to keep the saved one.")
         }
 
         MaterialTextField {
