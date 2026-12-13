@@ -1,0 +1,4 @@
+# YICHIP 2.4G mouse receiver (3151:3020). Interface 0 is a boot keyboard that the
+# mouse does not need. It can send Ctrl without a release, which leaves Ctrl held.
+# Hide it from libinput. The mouse buttons and wheel use interface 1.
+ACTION=="add|change", SUBSYSTEM=="input", KERNEL=="event*", ENV{ID_VENDOR_ID}=="3151", ENV{ID_MODEL_ID}=="3020", ENV{ID_USB_INTERFACE_NUM}=="00", ENV{LIBINPUT_IGNORE_DEVICE}="1"
