@@ -54,3 +54,5 @@ claudeResets:
   autoRedeem: "no"
 codexResets:
   autoRedeem: "no"
+retry:
+  maxRetries: 40
