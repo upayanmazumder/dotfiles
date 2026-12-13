@@ -1,0 +1,24 @@
+#!/bin/bash
+# Spicetify patches /opt/spotify, so the user must own the Spotify directories.
+# Pacman warns when a directory differs from the package, so the pre-transaction
+# hook restores the packaged state and the post-transaction hook gives the
+# directories back to the user. Spicetify then runs without sudo.
+set -euo pipefail
+dir=/opt/spotify
+owner="${SPOTIFY_OWNER:-upayan}"
+[ -d "$dir/Apps" ] || exit 0
+case "${1:-}" in
+  package)
+    chown root:root "$dir" "$dir/Apps"
+    chmod 755 "$dir" "$dir/Apps"
+    ;;
+  user)
+    chown "$owner:$owner" "$dir"
+    chown -R "$owner:$owner" "$dir/Apps"
+    chmod 755 "$dir" "$dir/Apps"
+    ;;
+  *)
+    echo "usage: spotify-perms package|user" >&2
+    exit 2
+    ;;
+esac

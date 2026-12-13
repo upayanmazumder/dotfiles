@@ -27,6 +27,11 @@
     "/etc/systemd/journald.conf.d/50-crash-diagnosis.conf": "etc/systemd/journald.conf.d/50-crash-diagnosis.conf",
     "/home/upayan/.agents/AGENTS.md": "home/.agents/AGENTS.md",
     "/home/upayan/.claude/CLAUDE.md": "home/.claude/CLAUDE.md",
-    "/home/upayan/.config/hypr/custom/liquidglass.lua": "home/.config/hypr/custom/liquidglass.lua"
+    "/home/upayan/.config/hypr/custom/liquidglass.lua": "home/.config/hypr/custom/liquidglass.lua",
+    "/etc/pacman.d/hooks/10-spotify-perms-pre.hook": "etc/pacman.d/hooks/10-spotify-perms-pre.hook",
+    "/etc/pacman.d/hooks/90-spotify-perms-post.hook": "etc/pacman.d/hooks/90-spotify-perms-post.hook",
+    "/usr/local/bin/spotify-perms": "usr/local/bin/spotify-perms",
+    "/etc/apparmor.d/usr.sbin.dnsmasq": "etc/apparmor.d/usr.sbin.dnsmasq",
+    "/home/upayan/.config/paru/paru.conf": "home/.config/paru/paru.conf"
   }
 }

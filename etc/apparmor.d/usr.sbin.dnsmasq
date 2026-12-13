@@ -9,7 +9,7 @@
 #
 # ------------------------------------------------------------------
 
-abi <abi/4.0>,
+abi <abi/5.0>,
 
 @{TFTP_DIR}=/var/tftp /srv/tftp /srv/tftpboot
 
@@ -51,7 +51,7 @@ profile dnsmasq /usr/{bin,sbin}/dnsmasq flags=(attach_disconnected, complain) {
   /etc/dnsmasq-conf.conf r,
   /etc/dnsmasq-resolv.conf r,
 
-  /usr/{bin,sbin}/dnsmasq mr,
+  @{exec_path} mr,
 
   /var/log/dnsmasq*.log w,
 

@@ -1,0 +1,10 @@
+[Trigger]
+Operation = Install
+Operation = Upgrade
+Type = Package
+Target = spotify
+
+[Action]
+Description = Giving Spotify directories back to the user for spicetify...
+When = PostTransaction
+Exec = /usr/local/bin/spotify-perms user
