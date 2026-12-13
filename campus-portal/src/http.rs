@@ -133,8 +133,39 @@ impl HttpPortal {
             .await?;
         let status = response.status().as_u16();
         let body = read_limited(response).await;
-        Ok(classify_sign_in(status, &body))
+        let outcome = classify_sign_in(status, &body);
+        if !matches!(
+            outcome,
+            SignInOutcome::Accepted | SignInOutcome::AlreadySignedIn
+        ) {
+            tracing::warn!(status, ?outcome, page = %page_text(&body), "unexpected sign-in answer");
+        }
+        Ok(outcome)
     }
+}
+
+/// The visible text of a page, without tags, limited to 300 characters.
+fn page_text(body: &[u8]) -> String {
+    let html = String::from_utf8_lossy(body);
+    let mut text = String::new();
+    let mut in_tag = false;
+    for c in html.chars() {
+        match c {
+            '<' => in_tag = true,
+            '>' => {
+                in_tag = false;
+                text.push(' ');
+            }
+            _ if !in_tag => text.push(c),
+            _ => {}
+        }
+    }
+    text.split_whitespace()
+        .collect::<Vec<_>>()
+        .join(" ")
+        .chars()
+        .take(300)
+        .collect()
 }
 
 fn location(response: &Response) -> Option<String> {

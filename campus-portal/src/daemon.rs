@@ -347,6 +347,15 @@ impl Engine {
         );
         let outcome = portal.sign_in(&credentials).await;
         drop(credentials);
+        // The portal's text is not proof either way. A working probe overrides it.
+        let outcome = match outcome {
+            Ok(SignInOutcome::Rejected | SignInOutcome::SessionLimit)
+                if self.confirm(portal).await =>
+            {
+                Ok(SignInOutcome::Accepted)
+            }
+            other => other,
+        };
         match outcome {
             Ok(SignInOutcome::Rejected) => {
                 warn!("the portal refused the credentials");
