@@ -10,6 +10,9 @@ source /usr/share/cachyos-zsh-config/cachyos-config.zsh
 # To customize prompt, run `p10k configure` or edit ~/.p10k.zsh.
 [[ ! -f ~/.p10k.zsh ]] || source ~/.p10k.zsh
 
+# User-local tools, including the AWS CLI.
+export PATH="$HOME/.local/bin:$PATH"
+
 # Added by DevRelay installer
 export PATH="$HOME/.devrelay/bin:$PATH"
 
