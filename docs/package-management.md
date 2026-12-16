@@ -53,6 +53,32 @@ check `pacman -Qi <pkg>` for `Installed From` and reason about whether a
 fresh CachyOS install already ships it -- if yes, it's not this repo's
 job to track it.
 
+## Steam Link
+
+Install Steam Link for the current user from Valve's linked Linux source, Flathub:
+
+```sh
+flatpak remote-add --user --if-not-exists flathub https://flathub.org/repo/flathub.flatpakrepo
+flatpak install --user flathub com.valvesoftware.SteamLink
+flatpak run --user com.valvesoftware.SteamLink
+```
+
+This installation needs no administrator access.
+Keep Flatpak's signature verification enabled.
+Do not add filesystem overrides or open firewall ports for installation.
+The package permits network, audio, display, and device access for streaming and controllers.
+
+Update it with:
+
+```sh
+flatpak update --user com.valvesoftware.SteamLink
+```
+
+Keep pairing data and application state outside Git.
+Pair only with a trusted computer that runs Steam with Remote Play enabled.
+
+Source: [Valve Steam Remote Play](https://store.steampowered.com/remoteplay).
+
 ## Removing a package
 
 Mirror the add flow: `sudo pacman -Rns <pkg>` (or `paru -Rns`), then
