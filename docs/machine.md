@@ -107,7 +107,11 @@ Feral GameMode does not inherently change EasyEffects, Bluetooth codecs, or Pipe
 The routing controller now observes its active state for preset selection.
 GameMode status returns exit code zero even when inactive, so the controller checks its reported state.
 Upstream GameMode ignores GPU settings from user-directory configuration for security.
-The ineffective GPU stanza was removed from `~/.config/gamemode.ini` instead of adding privileged GPU overrides.
+The GPU stanza lives in the system file `/etc/gamemode.ini`, not in `~/.config/gamemode.ini`.
+While a GameMode client runs, it sets `power_dpm_force_performance_level` to `high` on `card1`.
+Without it, the 780M stayed at 800 MHz at 99% load in Minecraft with shaders.
+GameMode restores the previous level when the last client exits.
+Restart `gamemoded` after a change to `/etc/gamemode.ini`, because the daemon does not load a new system file.
 Its custom power-profile hooks remain separate, and its exit hook selects balanced rather than restoring an arbitrary previous profile.
 Do not raise audio scheduling priority or force a tiny system-wide quantum without measured underruns and a separate test.
 

@@ -174,6 +174,24 @@ Disabling the timer does not unload the active plugin.
 To remove automatic game recovery, use `GAME_PRESETS=off` or restore reviewed launch options through Steam.
 The preset checker remains available independently.
 
+## Minecraft Java
+
+The launcher profile "Fabric 26.4 + Iris" uses `~/.local/bin/minecraft-java` as its Java executable (`javaDir`).
+The wrapper starts the bundled Java runtime under `gamemoderun`.
+GameMode then applies `/etc/gamemode.ini`, which forces the GPU to its top clock level.
+The wrapper also sets `eDP-1` to 1920x1200 at scale 1 while the game runs.
+Hyprland upscales that mode to the panel.
+The native `2880x1800@120` mode at scale 1.5 returns when Java exits.
+Set `MC_RENDER` to use another render size, for example `MC_RENDER=1600x1000`.
+
+The wrapper does not use gamescope.
+Under gamescope, Iris shaders showed black artefacts and the cursor stayed in the centre of the screen.
+`options.txt` sets the OpenGL backend (`preferredGraphicsBackend:"opengl"`), because shader packs target OpenGL.
+The default backend on this machine is Vulkan.
+
+A launcher update can reset the profile's Java path.
+If the GPU stays at 800 MHz in game, check `javaDir` in `~/.minecraft/launcher_profiles.json`.
+
 ## Verification boundaries
 
 Run the isolated checks from the repository:
@@ -198,4 +216,5 @@ Keep kernel logs and error details before selecting a driver workaround.
 Do not disable unrelated acceleration, change boot slots, or modify AMD power masks without separate evidence.
 
 Sources: [systemd timer semantics](https://github.com/systemd/systemd/blob/main/man/systemd.timer.xml),
+[GameMode configuration](https://github.com/FeralInteractive/gamemode/blob/master/example/gamemode.ini),
 [Hyprland plugin guidance](https://wiki.hypr.land/Plugins/Using-Plugins/).
