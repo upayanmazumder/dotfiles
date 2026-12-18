@@ -19,13 +19,17 @@ PACKAGES = ['hyprland', 'hyprgraphics', 'hyprutils', 'hyprcursor', 'hyprlang', '
 PACKAGE_LOCK = Path('/var/lib/pacman/db.lck')
 
 
+class PackageTransactionActive(RuntimeError):
+    """Defer the build until the package transaction finishes."""
+
+
 def output(command):
     return subprocess.check_output(command, text=True, stderr=subprocess.PIPE).strip()
 
 
 def fingerprint(source):
     if PACKAGE_LOCK.exists():
-        raise RuntimeError('A package transaction is active. The timer will check again after it finishes.')
+        raise PackageTransactionActive('A package transaction is active. The timer will check again after it finishes.')
     if output(['git', '-C', str(source), 'rev-parse', 'HEAD']) != REVISION:
         raise RuntimeError('Unexpected hyprglass source revision. Review compatibility before changing the pin.')
     if output(['git', '-C', str(source), 'status', '--porcelain']):
@@ -134,6 +138,9 @@ def main():
     args = parser.parse_args()
     try:
         update(Path.home(), args.rebuild)
+    except PackageTransactionActive as error:
+        print(f'Glass update deferred: {error}')
+        return 0
     except (OSError, ValueError, RuntimeError, subprocess.CalledProcessError) as error:
         print(f'Glass update failed: {error}', file=sys.stderr)
         if shutil.which('notify-send') and os.environ.get('WAYLAND_DISPLAY'):

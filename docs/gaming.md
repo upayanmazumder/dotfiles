@@ -150,6 +150,10 @@ Request a check immediately:
 systemctl --user start glass-update.service
 ```
 
+During package transactions, glass checks defer without a failure notification.
+The timer checks again after five minutes.
+Build and activation failures still produce critical notifications.
+
 Force a clean build after reviewing a failed build:
 
 ```sh

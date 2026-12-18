@@ -21,14 +21,45 @@ class GlassUpdateTests(unittest.TestCase):
         source = home / '.local/share/nothing-liquid/source/hyprglass'
         source.mkdir(parents=True)
         return plugin, source
+    @patch.dict('os.environ', {'WAYLAND_DISPLAY': 'wayland-test'})
     def test_package_transaction_defers_build_before_reading_headers(self):
         with tempfile.TemporaryDirectory() as d:
-            lock = Path(d) / 'db.lck'
+            home = Path(d)
+            plugin, source = self.fixture(home)
+            lock = home / 'db.lck'
             lock.touch()
-            with patch.object(g, 'PACKAGE_LOCK', lock), patch.object(g, 'output') as output:
-                with self.assertRaisesRegex(RuntimeError, 'package transaction'):
-                    g.fingerprint(Path(d))
+            with patch.object(g, 'PACKAGE_LOCK', lock), patch.object(g.Path, 'home', return_value=home), patch.object(g.sys, 'argv', ['glass-update']), patch.object(g, 'output') as output, patch.object(g.subprocess, 'run') as run:
+                self.assertEqual(g.main(), 0)
             output.assert_not_called()
+            run.assert_not_called()
+            self.assertEqual(plugin.read_bytes(), b'known-good')
+            self.assertFalse((home / '.local/state/nothing-liquid-update/build.json').exists())
+
+    @patch.dict('os.environ', {'WAYLAND_DISPLAY': 'wayland-test'})
+    def test_transaction_starting_during_build_defers_without_install_or_alert(self):
+        with tempfile.TemporaryDirectory() as d:
+            home = Path(d)
+            plugin, source = self.fixture(home)
+            lock = home / 'db.lck'
+            def build(src, destination):
+                destination.write_bytes(b'new-build')
+                lock.touch()
+            with patch.object(g, 'PACKAGE_LOCK', lock), patch.object(g.Path, 'home', return_value=home), patch.object(g.sys, 'argv', ['glass-update']), patch.object(g, 'output', side_effect=[g.REVISION, '', 'installed-packages']), patch.object(g, 'build', side_effect=build), patch.object(g, 'dependencies_ready', return_value=True), patch.object(g.subprocess, 'run') as run:
+                self.assertEqual(g.main(), 0)
+            run.assert_not_called()
+            self.assertEqual(plugin.read_bytes(), b'known-good')
+            self.assertFalse((home / '.local/state/nothing-liquid-update/build.json').exists())
+            self.assertEqual(list(plugin.parent.glob('.hyprglass-*')), [])
+
+    @patch.dict('os.environ', {'WAYLAND_DISPLAY': 'wayland-test'})
+    def test_real_failure_still_returns_failure_and_notifies(self):
+        with patch.object(g.sys, 'argv', ['glass-update']), patch.object(g, 'update', side_effect=RuntimeError('compiler failed')), patch.object(g.shutil, 'which', return_value='/usr/bin/notify-send'), patch.object(g.subprocess, 'run') as run:
+            self.assertEqual(g.main(), 1)
+        run.assert_called_once_with(
+            ['notify-send', '-u', 'critical', 'Glass rebuild failed',
+             'The previous plugin remains available. Inspect: journalctl --user -u glass-update.service'],
+            check=False,
+        )
 
 
     def test_unchanged_fingerprint_never_rebuilds(self):
