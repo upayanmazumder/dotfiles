@@ -184,7 +184,10 @@ This profile runs Minecraft 1.21.1 with NeoForge in `~/.minecraft/instances/jura
 Its mods are Jurassic Reborn, TaCZ, Citadel, GeckoLib, JEI, and Sodium.
 The instance contains no shaders and does not share saves or mods with the Fabric profile.
 Keep game files, saves, and launcher credentials outside this repository.
-GameMode then applies `/etc/gamemode.ini`, which forces the GPU to its top clock level.
+GameMode retains power-profile hooks and screensaver inhibition without forcing GPU clocks.
+The GPU driver controls boost.
+Normal CPU scheduling avoids unsupported `SCHED_ISO` requests and renicing conflicts.
+GameMode requests best-effort I/O priority 4 rather than priority 0.
 The wrapper also sets `eDP-1` to 1920x1200 at scale 1 while the game runs.
 Hyprland upscales that mode to the panel.
 The native `2880x1800@120` mode at scale 1.5 returns when Java exits.
@@ -195,8 +198,21 @@ Under gamescope, Iris shaders showed black artefacts and the cursor stayed in th
 `options.txt` sets the OpenGL backend (`preferredGraphicsBackend:"opengl"`), because shader packs target OpenGL.
 The default backend on this machine is Vulkan.
 
+Keep the Jurassic profile at `-Xms1G -Xmx5G -XX:+UseG1GC`.
+The heap limit does not include native allocations or GPU memory.
+The 780M shares system RAM, so do not assign most physical memory to the Java heap.
+Render distance 8 and simulation distance 6 remain the starting settings.
+These values do not establish gameplay stability or FPS.
+
+The Jurassic wrapper writes private diagnostics under `~/.local/state/minecraft/jurassic-tacz/`.
+`XDG_STATE_HOME` overrides that state directory.
+GC and safepoint logs rotate at approximately 4 MiB with three rotated files.
+Fatal JVM reports use `hs_err_pid<PID>.log`.
+Keep these reports outside Git because fatal reports can contain private launch arguments.
+
 A launcher update can reset the profile's Java path.
-If the GPU stays at 800 MHz in game, check `javaDir` in `~/.minecraft/launcher_profiles.json`.
+Check `javaDir` in `~/.minecraft/launcher_profiles.json` if the wrapper stops running.
+A low GPU clock alone does not establish a performance cap.
 
 ## Verification boundaries
 

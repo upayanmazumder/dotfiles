@@ -1,4 +1,9 @@
 #!/bin/sh
 # Java 21 adapter for the isolated Jurassic Reborn and TaCZ profile.
 export MINECRAFT_JAVA=/usr/lib/jvm/java-21-openjdk/bin/java
-exec "$HOME/.local/bin/minecraft-java" "$@"
+LOG_DIR=${XDG_STATE_HOME:-$HOME/.local/state}/minecraft/jurassic-tacz
+umask 077
+mkdir -p "$LOG_DIR" || exit 1
+exec "$HOME/.local/bin/minecraft-java" \
+    "-Xlog:gc*,safepoint:file=$LOG_DIR/gc.log:time,uptime,level,tags:filecount=3,filesize=4M" \
+    "-XX:ErrorFile=$LOG_DIR/hs_err_pid%p.log" "$@"

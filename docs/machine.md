@@ -107,11 +107,14 @@ Feral GameMode does not inherently change EasyEffects, Bluetooth codecs, or Pipe
 The routing controller now observes its active state for preset selection.
 GameMode status returns exit code zero even when inactive, so the controller checks its reported state.
 Upstream GameMode ignores GPU settings from user-directory configuration for security.
-The GPU stanza lives in the system file `/etc/gamemode.ini`, not in `~/.config/gamemode.ini`.
-While a GameMode client runs, it sets `power_dpm_force_performance_level` to `high` on `card1`.
-Without it, the 780M stayed at 800 MHz at 99% load in Minecraft with shaders.
-GameMode restores the previous level when the last client exits.
-Restart `gamemoded` after a change to `/etc/gamemode.ini`, because the daemon does not load a new system file.
+The system file `/etc/gamemode.ini` disables GPU overrides with an empty `apply_gpu_optimisations` value.
+The AMD driver controls boost rather than forcing its highest clock level.
+The user configuration disables `SCHED_ISO` and renicing.
+It requests normal best-effort I/O priority 4.
+GameMode 1.8.2 incorrectly converts `ioprio=off` to priority 0, so do not use that value.
+The installed kernel rejects GameMode's `SCHED_ISO` requests.
+These settings retain GameMode integration without elevating CPU priority or forcing GPU clocks.
+Restart `gamemoded` after changing its system configuration while no game client runs.
 Its custom power-profile hooks remain separate, and its exit hook selects balanced rather than restoring an arbitrary previous profile.
 Do not raise audio scheduling priority or force a tiny system-wide quantum without measured underruns and a separate test.
 

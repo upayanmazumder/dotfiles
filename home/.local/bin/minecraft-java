@@ -1,7 +1,7 @@
 #!/bin/sh
 # Java executable for Minecraft launcher profiles (javaDir).
 # While the game runs:
-#   - GameMode is active. /etc/gamemode.ini then forces the GPU to its top clock level.
+#   - GameMode is active. The GPU driver controls boost clocks.
 #   - eDP-1 runs at MC_RENDER (default 1920x1200, scale 1). Hyprland upscales it to the panel.
 # The original monitor mode returns when Java exits. gamescope is not used,
 # because it caused black artefacts with Iris shaders and a stuck cursor.
