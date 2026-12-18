@@ -181,7 +181,7 @@ The wrapper starts the bundled Java runtime under `gamemoderun`.
 `MINECRAFT_JAVA` can select another Java executable.
 The "Jurassic Reborn + TaCZ" profile uses `~/.local/bin/minecraft-jurassic-java`, which selects system Java 21.
 This profile runs Minecraft 1.21.1 with NeoForge in `~/.minecraft/instances/jurassic-tacz`.
-Its mods are Jurassic Reborn, TaCZ, Citadel, GeckoLib, JEI, and Sodium.
+Its mods are Jurassic Reborn, TaCZ, Citadel, GeckoLib, JEI, Sodium, and the natural spawning add-on.
 The instance contains no shaders and does not share saves or mods with the Fabric profile.
 Keep game files, saves, and launcher credentials outside this repository.
 GameMode retains power-profile hooks and screensaver inhibition without forcing GPU clocks.
@@ -213,6 +213,20 @@ Keep these reports outside Git because fatal reports can contain private launch 
 A launcher update can reset the profile's Java path.
 Check `javaDir` in `~/.minecraft/launcher_profiles.json` if the wrapper stops running.
 A low GPU clock alone does not establish a performance cap.
+
+### Natural dinosaur spawns
+
+Install [Jurassic Reborn Natural Spawning Addon 1.1](https://modrinth.com/mod/jurassic-reborn-natural-spawning-addon/version/SZzBOunJ)
+for Minecraft 1.21.1 and NeoForge.
+Keep the repaired Jurassic Reborn 1.4.2 jar and its existing dependencies.
+In the instance's `config/jurassicreborn-common.toml`, set `[general] naturalspawningaddon = true`.
+The add-on uses biome-specific spawn weights and herd sizes.
+Keep its published weights and normal mob limits rather than increasing spawn density.
+Its default configuration also permits wild hybrids.
+Wild carnivores can attack players.
+Explore new terrain for chunk-generation spawns.
+Do not delete existing chunks or change fossil retrofit settings to enable creature spawning.
+Keep the add-on jar and game saves outside Git.
 
 ## Verification boundaries
 
