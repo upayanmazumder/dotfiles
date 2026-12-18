@@ -1,11 +1,11 @@
 #!/bin/sh
-# Java executable for the "Fabric 26.4 + Iris" launcher profile (javaDir).
+# Java executable for Minecraft launcher profiles (javaDir).
 # While the game runs:
 #   - GameMode is active. /etc/gamemode.ini then forces the GPU to its top clock level.
 #   - eDP-1 runs at MC_RENDER (default 1920x1200, scale 1). Hyprland upscales it to the panel.
 # The original monitor mode returns when Java exits. gamescope is not used,
 # because it caused black artefacts with Iris shaders and a stuck cursor.
-JAVA=$HOME/.minecraft/runtime/java-runtime-epsilon/linux/java-runtime-epsilon/bin/java
+JAVA=${MINECRAFT_JAVA:-$HOME/.minecraft/runtime/java-runtime-epsilon/linux/java-runtime-epsilon/bin/java}
 NATIVE="eDP-1,2880x1800@120,0x0,1.5"
 R=${MC_RENDER:-1920x1200}
 

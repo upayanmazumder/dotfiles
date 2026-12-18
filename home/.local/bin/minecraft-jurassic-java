@@ -1,0 +1,4 @@
+#!/bin/sh
+# Java 21 adapter for the isolated Jurassic Reborn and TaCZ profile.
+export MINECRAFT_JAVA=/usr/lib/jvm/java-21-openjdk/bin/java
+exec "$HOME/.local/bin/minecraft-java" "$@"

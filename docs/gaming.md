@@ -178,6 +178,12 @@ The preset checker remains available independently.
 
 The launcher profile "Fabric 26.4 + Iris" uses `~/.local/bin/minecraft-java` as its Java executable (`javaDir`).
 The wrapper starts the bundled Java runtime under `gamemoderun`.
+`MINECRAFT_JAVA` can select another Java executable.
+The "Jurassic Reborn + TaCZ" profile uses `~/.local/bin/minecraft-jurassic-java`, which selects system Java 21.
+This profile runs Minecraft 1.21.1 with NeoForge in `~/.minecraft/instances/jurassic-tacz`.
+Its mods are Jurassic Reborn, TaCZ, Citadel, GeckoLib, JEI, and Sodium.
+The instance contains no shaders and does not share saves or mods with the Fabric profile.
+Keep game files, saves, and launcher credentials outside this repository.
 GameMode then applies `/etc/gamemode.ini`, which forces the GPU to its top clock level.
 The wrapper also sets `eDP-1` to 1920x1200 at scale 1 while the game runs.
 Hyprland upscales that mode to the panel.
