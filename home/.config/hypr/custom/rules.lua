@@ -30,6 +30,7 @@ hl.window_rule({ match = { class = "^(kitty-notes)$" },   workspace = "special:n
 -- CS2 may map windowed despite its saved mode. Its launcher uses native Wayland.
 hl.window_rule({ match = { class = "^(cs2)$" }, fullscreen = true })
 
--- Spotify starts at login (custom/execs.lua) and is kept in the SUPER+S
--- scratchpad ("special:special") so it never takes a tiled slot.
+-- Spotify and Discord start at login (custom/execs.lua) and are kept in the
+-- SUPER+S scratchpad ("special:special") so they never take tiled slots.
 hl.window_rule({ match = { class = "^([Ss]potify)$" }, workspace = "special:special silent" })
+hl.window_rule({ match = { class = "^([Dd]iscord)$" }, workspace = "special:special silent" })
