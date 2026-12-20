@@ -265,6 +265,17 @@ Enable `dotfiles-autosync.path` and `dotfiles-autosync.timer` after `systemctl d
 Inspect failures with `journalctl -u 'dotfiles-autosync-*'`.
 No credentials belong in the manifest. Git uses the user's existing credential helper.
 
+## Suspend key
+
+`etc/systemd/logind.conf` ignores short and long hardware suspend-key presses.
+This prevents a sleep-key event from interrupting a game.
+The desktop suspend menu, `Super+Shift+L`, and idle suspend remain available.
+Deploy the reviewed file to `/etc/systemd/logind.conf`.
+Apply it with `sudo systemctl reload systemd-logind.service`.
+Do not restart logind or the desktop session.
+Check `HandleSuspendKey` and `HandleSuspendKeyLongPress` through the `org.freedesktop.login1.Manager` D-Bus interface.
+Both properties must report `ignore`.
+
 ## Memory-pressure incident
 
 At 01:49:37 on 2026-11-20, the kernel killed `omp` PID 21927 after global memory exhaustion.
