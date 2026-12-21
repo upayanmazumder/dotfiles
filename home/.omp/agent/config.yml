@@ -1,4 +1,4 @@
-setupVersion: 2
+setupVersion: 3
 statusLine:
   transparent: true
   compactThinkingLevel: false
@@ -8,21 +8,33 @@ tui:
   textSizing: true
 display:
   shimmer: kitt
-  showTokenUsage: true
   cacheMissMarker: false
-  hideToolActivity: true
+  toolActivity: hidden
+  usage:
+    items:
+      - turn.time
+      - turn.tokens
+      - turn.cost
+      - request.stamp
+      - request.input
+      - request.output
+      - request.cache
+      - request.ttft
+      - request.rate
 memory:
   backend: hindsight
 autolearn:
   enabled: true
 modelRoles:
-  plan: anthropic/claude-opus-5:medium
+  plan: anthropic/claude-opus-5-5:high
   commit: deepseek/deepseek-v4-flash:off
   tiny: deepseek/deepseek-v4-flash:off
   vision: anthropic/claude-opus-5:high
-  default: 797th/deepseek-v4.1-flash:max
+  default: deepseek/deepseek-v4-flash:max
   task: deepseek/deepseek-v4-flash
   advisor: openai-codex/gpt-6.1-sol:high
+  smol: deepseek/deepseek-v4-flash:low
+  slow: deepseek/deepseek-v4-flash:low
 dev:
   autoqaConsent: granted
 security:
@@ -44,6 +56,15 @@ bash:
   enabled: true
 task:
   enableLsp: true
+  agentModelOverrides:
+    task: anthropic/claude-sonnet-5-5
+    sonic: anthropic/claude-haiku-5-5
+    security-reviewer: anthropic/claude-opus-5-5
+    scout: anthropic/claude-haiku-5-5
+    reviewer: anthropic/claude-opus-5-5
+  perCallModelAllow:
+    - openai-codex/gpt-6.1-sol
+    - anthropic/claude-sonnet-5-5
 browser:
   relay: true
 branchSummary:
@@ -51,8 +72,12 @@ branchSummary:
 compaction:
   enabled: true
 claudeResets:
-  autoRedeem: "no"
+  autoRedeem5h: "no"
+  autoRedeemWeekly: "no"
 codexResets:
-  autoRedeem: "no"
+  autoRedeem5h: "no"
+  autoRedeemWeekly: "no"
+update:
+  auto: true
 retry:
   maxRetries: 40
