@@ -53,20 +53,20 @@ apply_effect() {
     local effect=$1
     case "$effect" in
         lighting)
-            "$controller" preset lighting "$lighting"
+            ctl preset lighting "$lighting"
             if capture_present; then
-                "$controller" toggle-audio
+                ctl toggle-audio
                 wait_capture off || { printf 'Kreo audio lighting did not stop.\n' >&2; return 1; }
             fi
             ;;
         audio)
-            if [[ $audio != -1 ]]; then "$controller" preset audio "$audio"; fi
-            "$controller" tune "$gain" "$smoothness"
+            if [[ $audio != -1 ]]; then ctl preset audio "$audio"; fi
+            ctl tune "$gain" "$smoothness"
             if ! capture_present; then
                 # A lost stream can leave the Hub switch on. Cycle it if needed.
                 local attempt
                 for attempt in 1 2; do
-                    "$controller" toggle-audio
+                    ctl toggle-audio
                     if wait_capture on; then return 0; fi
                 done
                 printf 'Kreo KB Hub did not start playback capture.\n' >&2
@@ -158,17 +158,21 @@ if [[ ! -x "$controller" || ! -f "$controller.so" || "$source_file" -nt "$contro
     winegcc -mconsole -Wall -Wextra -Werror -o "$cache/control" "$source_file"
 fi
 
+# Wine may start its background servers from a controller call. Keep the lock
+# out of them, or they hold it until the next logout.
+ctl() { "$controller" "$@" 9>&-; }
+
 load_settings
 case "${1:-}:$#" in
     tray:1)
-        "$controller" tray || exit
+        ctl tray || exit
         if [[ $mode != native ]]; then apply_effect "$mode"; fi
         ;;
     resume:1)
         if [[ $mode != native ]]; then apply_effect "$mode"; fi
         ;;
     status:1)
-        "$controller" status
+        ctl status
         ;;
     wait-device:1)
         # Release the lock. Settings changes must not wait for the keyboard.
@@ -176,10 +180,10 @@ case "${1:-}:$#" in
         exec "$controller" wait-device
         ;;
     show:1)
-        "$controller" show
+        ctl show
         ;;
     open:2)
-        "$controller" open "$2"
+        ctl open "$2"
         mode=native
         save_settings
         ;;

@@ -25,6 +25,7 @@ TasksMax=256
 NoNewPrivileges=yes
 RestrictRealtime=yes
 RestrictSUIDSGID=yes
+SuccessExitStatus=143
 Restart=on-failure
 RestartSec=5s
 RestartSteps=4
