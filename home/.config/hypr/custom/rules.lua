@@ -34,3 +34,7 @@ hl.window_rule({ match = { class = "^(cs2)$" }, fullscreen = true })
 -- SUPER+S scratchpad ("special:special") so they never take tiled slots.
 hl.window_rule({ match = { class = "^([Ss]potify)$" }, workspace = "special:special silent" })
 hl.window_rule({ match = { class = "^([Dd]iscord)$" }, workspace = "special:special silent" })
+
+-- The XEmbed tray proxy (needed for the Kreo KB Hub tray icon) maps a 21x21
+-- black window at 0,0 on the active workspace. Keep it off the screen.
+hl.window_rule({ match = { class = "^(xembedsniproxy)$" }, workspace = "special:special silent" })

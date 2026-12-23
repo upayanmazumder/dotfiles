@@ -15,6 +15,13 @@ load_settings() {
     elif [[ -f "$state/tuning" ]]; then
         read -r gain smoothness < "$state/tuning"
     fi
+    # Settings feed the JSON output and the controller. Reject damaged values.
+    if [[ ! $mode =~ ^(audio|lighting|native)$ || ! $lighting =~ ^(-1|[0-9]|1[0-6])$ ||
+          ! $audio =~ ^(-1|[0-9])$ || ! $gain =~ ^([5-9]|1[0-9]|20)$ ||
+          ! $smoothness =~ ^([1-9]|1[0-2])$ ]]; then
+        printf 'Kreo settings are damaged. Using defaults.\n' >&2
+        mode=audio lighting=-1 audio=-1 gain=19 smoothness=8
+    fi
 }
 
 save_settings() {
@@ -73,6 +80,8 @@ if [[ ${1:-} == run ]]; then
     shift
     "$@" &
     hub=$!
+    trap 'kill "$hub" 2>/dev/null || true' EXIT
+    trap 'exit 143' TERM INT
     # Exit status 3: no keyboard yet. The Hub stays hidden until one connects.
     connected=1
     "$0" tray || { status=$?; (( status == 3 )) || exit "$status"; connected=0; }
@@ -143,7 +152,7 @@ fi
 
 mkdir -p "$cache"
 exec 9>"$cache/control.lock"
-flock 9
+flock -w 60 9 || { printf 'Kreo controller lock is busy.\n' >&2; exit 1; }
 controller="$cache/control.exe"
 if [[ ! -x "$controller" || ! -f "$controller.so" || "$source_file" -nt "$controller" ]]; then
     winegcc -mconsole -Wall -Wextra -Werror -o "$cache/control" "$source_file"
