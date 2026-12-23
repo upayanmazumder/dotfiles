@@ -73,6 +73,11 @@ After installing the PipeWire rule, restart `pipewire-pulse.service` in the user
 Open **Win+i → Kreo** to apply a keyboard or music effect. Music effects also accept gain and smoothness settings.
 Use the Hub editors for colors, per-key lighting, key assignments, profiles, macros, and device settings.
 Opening an editor stops automatic effect restoration. Apply an effect from **Win+i → Kreo** to resume it.
+The service polls the Hub every three seconds and saves what you change there.
+It follows the selected music effect, the selected keyboard effect, and the music switch.
+Turning the music switch off in the Hub sets the saved mode to Hub-managed, so the service does not turn it back on.
+The Hub does not expose its gain and smoothness sliders. Those two values stay as saved from **Win+i → Kreo**.
+The Kreo settings page refreshes every three seconds until you edit a control.
 The Hub starts in the tray through `kreo-kb-hub.service`. Its Close button keeps it in the tray.
 Startup waits for keyboard access, XWayland, and a playback output.
 If a saved music effect loses playback capture, the service restarts the Hub and restores the effect and tuning.

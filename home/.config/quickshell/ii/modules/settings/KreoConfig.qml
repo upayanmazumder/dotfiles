@@ -12,7 +12,9 @@ ContentPage {
     forceWidth: true
 
     readonly property string control: Quickshell.env("HOME") + "/.local/bin/kreo-kb-hub-control"
-    readonly property bool busy: readSettings.running || changeSettings.running
+    readonly property bool busy: changeSettings.running
+    // True while the user has edited a control and not applied it yet.
+    property bool dirty: false
     property string mode: ""
     property string status: ""
 
@@ -47,12 +49,24 @@ ContentPage {
         stderr: StdioCollector { id: errors }
         onExited: (code) => {
             if (code !== 0) {
+                root.dirty = false;
+                readSettings.running = true;
                 root.status = errors.text.trim() || Translation.tr("Could not apply Kreo settings. Check that the Hub and keyboard are connected.");
                 return;
             }
+            root.dirty = false;
+            readSettings.running = true;
             root.mode = command[1] === "open" ? "native" : command[1];
             root.status = root.mode === "native" ? Translation.tr("Opened Kreo KB Hub.") : Translation.tr("Applied and saved.");
         }
+    }
+
+    // The service follows changes made in the Hub. Show them here.
+    Timer {
+        interval: 3000
+        repeat: true
+        running: root.visible && !root.busy && !root.dirty
+        onTriggered: if (!readSettings.running) readSettings.running = true
     }
 
     ContentSection {
@@ -72,6 +86,7 @@ ContentPage {
             Layout.fillWidth: true
             Accessible.name: Translation.tr("Keyboard lighting effect")
             currentIndex: -1
+            onActivated: root.dirty = true
             displayText: currentIndex < 0 ? Translation.tr("Select a lighting effect") : currentText
             enabled: !root.busy
             model: [
@@ -99,6 +114,7 @@ ContentPage {
             id: audio
             Layout.fillWidth: true
             Accessible.name: Translation.tr("Music effect")
+            onActivated: root.dirty = true
             enabled: !root.busy
             model: [
                 Translation.tr("Current Hub effect"), Translation.tr("Audio dance - soft"),
@@ -119,6 +135,7 @@ ContentPage {
             SpinBox {
                 id: gain
                 Accessible.name: Translation.tr("Gain factor")
+                onValueModified: root.dirty = true
                 enabled: !root.busy
                 from: 5
                 to: 20
@@ -136,6 +153,7 @@ ContentPage {
             StyledSpinBox {
                 id: smoothness
                 Accessible.name: Translation.tr("Smoothness")
+                onValueModified: root.dirty = true
                 enabled: !root.busy
                 from: 1
                 to: 12

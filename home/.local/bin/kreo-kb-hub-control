@@ -7,6 +7,7 @@ state="${XDG_STATE_HOME:-$HOME/.local/state}/kreo-kb-hub"
 source_file="$HOME/.local/lib/kreo-kb-hub/control.c"
 cache="${XDG_CACHE_HOME:-$HOME/.cache}/kreo-kb-hub"
 settings="$state/settings"
+observed="$state/observed"
 
 load_settings() {
     mode=audio lighting=-1 audio=-1 gain=19 smoothness=8
@@ -47,6 +48,47 @@ wait_capture() {
         sleep 0.2
     done
     return 1
+}
+
+# Compare the Hub with the last poll. A change that the controller did not
+# make came from the user in the Hub, so the saved settings follow it.
+# Gain and smoothness sliders cannot be read from the Hub. They stay as saved.
+observe() {
+    local baseline=${1:-} out a l cap=off sink now dirty=0
+    local prev_a=-2 prev_l=-2 prev_cap=off changed_at=0 prev_sink=
+    out=$(ctl read) || return 0
+    read -r a l <<< "$out"
+    capture_present && cap=on
+    sink=$(timeout 2 pactl get-default-sink 2>/dev/null) || sink=
+    now=$EPOCHSECONDS
+    if [[ -f $observed ]]; then
+        read -r prev_a prev_l prev_cap changed_at prev_sink < "$observed" || true
+    fi
+    [[ -z $prev_sink || $sink == "$prev_sink" ]] || changed_at=$now
+    mkdir -p "$state"
+    printf '%s %s %s %s %s\n' "$a" "$l" "$cap" "$changed_at" "$sink" > "$observed.new"
+    mv -f "$observed.new" "$observed"
+    [[ -z $baseline && $prev_a != -2 ]] || return 0
+
+    if [[ $cap == on && $prev_cap == off && $mode != audio ]]; then
+        mode=audio dirty=1
+    elif [[ $cap == off && $prev_cap == on && $mode == audio ]] && (( now - changed_at > 15 )); then
+        # The sink did not change, so the capture did not get lost. The user
+        # turned the music effect off in the Hub.
+        mode=native dirty=1
+    fi
+    if (( a >= 0 && prev_a >= 0 && a != prev_a && a != audio )); then
+        audio=$a dirty=1
+        [[ $cap == on ]] && mode=audio
+    fi
+    if (( l >= 0 && prev_l >= 0 && l != prev_l && l != lighting )); then
+        lighting=$l dirty=1
+        [[ $cap == off ]] && mode=lighting
+    fi
+    if (( dirty )); then
+        printf 'Kreo settings followed the Hub: %s.\n' "$mode" >&2
+        save_settings
+    fi
 }
 
 apply_effect() {
@@ -98,6 +140,7 @@ if [[ ${1:-} == run ]]; then
         fi
         sleep 3
         if ! kill -0 "$hub" 2>/dev/null; then break; fi
+        "$0" observe || true
         if [[ -f "$settings" ]]; then read -r mode _ < "$settings"; else mode=audio; fi
         if [[ $mode != audio ]] || capture_present; then
             misses=0
@@ -167,12 +210,17 @@ case "${1:-}:$#" in
     tray:1)
         ctl tray || exit
         if [[ $mode != native ]]; then apply_effect "$mode"; fi
+        observe baseline
         ;;
     resume:1)
         if [[ $mode != native ]]; then apply_effect "$mode"; fi
+        observe baseline
         ;;
     status:1)
         ctl status
+        ;;
+    observe:1)
+        observe
         ;;
     wait-device:1)
         # Release the lock. Settings changes must not wait for the keyboard.
@@ -186,6 +234,7 @@ case "${1:-}:$#" in
         ctl open "$2"
         mode=native
         save_settings
+        observe baseline
         ;;
     lighting:2)
         [[ $2 =~ ^([0-9]|1[0-6])$ ]] || exit 2
@@ -193,6 +242,7 @@ case "${1:-}:$#" in
         apply_effect lighting
         mode=lighting
         save_settings
+        observe baseline
         ;;
     audio:4)
         [[ $2 =~ ^(-1|[0-9])$ && $3 =~ ^([5-9]|1[0-9]|20)$ && $4 =~ ^([1-9]|1[0-2])$ ]] || exit 2
@@ -200,6 +250,7 @@ case "${1:-}:$#" in
         apply_effect audio
         mode=audio
         save_settings
+        observe baseline
         ;;
     *)
         printf 'Invalid Kreo command or setting.\n' >&2

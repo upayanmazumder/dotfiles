@@ -89,9 +89,60 @@ static BOOL navigate(HWND root, int y)
     return button(control(root, "Button", 7, y, 51, 51, 0));
 }
 
+struct tree_search {
+    HWND root, found;
+    DWORD_PTR count;
+    BOOL visible;
+};
+
+static BOOL CALLBACK find_tree(HWND hwnd, LPARAM data)
+{
+    struct tree_search *t = (struct tree_search *)data;
+    char class[32];
+    DWORD_PTR count = 0;
+    GetClassNameA(hwnd, class, sizeof class);
+    if (strcmp(class, WC_TREEVIEWA) || GetDlgCtrlID(hwnd) != 2433) return TRUE;
+    if (t->visible)
+        for (HWND w = hwnd; w != t->root; w = GetParent(w))
+            if (!w || !(GetWindowLongPtrA(w, GWL_STYLE) & WS_VISIBLE)) return TRUE;
+    if (!send(hwnd, TVM_GETCOUNT, 0, 0, &count) || count != t->count) return TRUE;
+    t->found = hwnd;
+    return FALSE;
+}
+
+/* The effect trees have 10 (music) or 17 (keyboard) items. */
+static HWND effect_tree(HWND root, DWORD_PTR count, BOOL visible)
+{
+    struct tree_search t = {root, NULL, count, visible};
+    EnumChildWindows(root, find_tree, (LPARAM)&t);
+    return t.found;
+}
+
+/* Opening a page again makes the Hub reselect its own effect. Open a page
+ * only when it is not already showing. */
+static BOOL ensure_page(HWND root, int y, DWORD_PTR count)
+{
+    return effect_tree(root, count, TRUE) || navigate(root, y);
+}
+
+/* Index of the selected effect, or -1 when the Hub has not filled the tree. */
+static int selected_effect(HWND root, DWORD_PTR count)
+{
+    HWND tree = effect_tree(root, count, FALSE);
+    DWORD_PTR item, selected;
+    if (!tree || !send(tree, TVM_GETNEXTITEM, TVGN_CARET, 0, &selected) || !selected ||
+        !send(tree, TVM_GETNEXTITEM, TVGN_ROOT, 0, &item))
+        return -1;
+    for (int i = 0; item && i < (int)count; ++i) {
+        if (item == selected) return i;
+        if (!send(tree, TVM_GETNEXTITEM, TVGN_NEXT, item, &item)) return -1;
+    }
+    return -1;
+}
+
 static BOOL select_preset(HWND root, int y, int index, DWORD_PTR expected_count)
 {
-    if (!navigate(root, y)) return FALSE;
+    if (!ensure_page(root, y, expected_count)) return FALSE;
     HWND tree = NULL;
     DWORD_PTR count = 0, item, selected;
     /* The Hub can populate its effect tree after the navigation message returns. */
@@ -111,7 +162,7 @@ static BOOL select_preset(HWND root, int y, int index, DWORD_PTR expected_count)
 
 static BOOL toggle_audio(HWND root)
 {
-    if (!navigate(root, section_y("audio"))) return FALSE;
+    if (!ensure_page(root, section_y("audio"), 10)) return FALSE;
     HWND toggle = control(root, "Button", 718, 483, 45, 18, 0);
     RECT rect;
     return toggle && GetClientRect(toggle, &rect) &&
@@ -120,7 +171,7 @@ static BOOL toggle_audio(HWND root)
 
 static BOOL tune(HWND root, int gain, int smoothness)
 {
-    if (!navigate(root, section_y("audio"))) return FALSE;
+    if (!ensure_page(root, section_y("audio"), 10)) return FALSE;
     if (!control(root, WC_TREEVIEWA, 66, 100, 218, 620, 2433)) return FALSE;
     HWND gain_control = control(root, "AfxWnd90su", 376, 665, 220, 12, 104);
     if (!gain_control) {
@@ -178,6 +229,7 @@ int main(int argc, char **argv)
     BOOL status = argc == 2 && !strcmp(command, "status");
     BOOL show = argc == 2 && !strcmp(command, "show");
     BOOL wait_device = argc == 2 && !strcmp(command, "wait-device");
+    BOOL read = argc == 2 && !strcmp(command, "read");
     int section = argc >= 3 ? section_y(argv[2]) : 0;
     BOOL open = argc == 3 && !strcmp(command, "open") && section;
     int count = section == 284 ? 10 : section == 226 ? 17 : 0;
@@ -187,7 +239,7 @@ int main(int argc, char **argv)
     long smoothness = argc == 4 ? number(argv[3]) : -1;
     BOOL tuning = !strcmp(command, "tune") &&
         gain >= 5 && gain <= 20 && smoothness >= 1 && smoothness <= 12;
-    if (!tray && !toggle && !open && !preset && !tuning && !status && !show && !wait_device) {
+    if (!tray && !toggle && !open && !preset && !tuning && !status && !show && !wait_device && !read) {
         fputs("Invalid Kreo command or setting.\n", stderr);
         return 2;
     }
@@ -207,6 +259,12 @@ int main(int argc, char **argv)
         if (hub) {
             if (status) {
                 puts(global_button(hub) ? "ready" : "disconnected");
+                return 0;
+            }
+            if (read) {
+                /* The Hub keeps the selected effects when it is hidden. */
+                if (!global_button(hub)) return 3;
+                printf("%d %d\n", selected_effect(hub, 10), selected_effect(hub, 17));
                 return 0;
             }
             if (show) {
@@ -239,7 +297,7 @@ int main(int argc, char **argv)
         }
         if (tray || show) Sleep(200);
     }
-    if (show || status) {
+    if (show || status || read) {
         fputs("Kreo KB Hub is not running.\n", stderr);
         return 1;
     }
