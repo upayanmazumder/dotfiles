@@ -5,6 +5,6 @@ hl.on("hyprland.start", function ()
     hl.exec_cmd("echo 'Xft.dpi: 144' | xrdb -merge")
 
     -- Apps
-    hl.exec_cmd("discord --start-minimized")
+    hl.exec_cmd("discord")
     hl.exec_cmd("spotify")
 end)
