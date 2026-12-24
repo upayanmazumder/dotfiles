@@ -179,6 +179,31 @@ Check the deployed configuration with `Hyprland --verify-config -c ~/.config/hyp
 
 The initial replacement has a private rollback copy under `.apply-backups/nothing-liquid-TIMESTAMP/`. Compare archived files with live files before restoring them. Do not replace newer layout or application settings with an older backup.
 
+## Lumn edge lighting
+
+Lumn draws a music-reactive glow on the screen edges. Its source is [TattvaOrg/vibe](https://github.com/TattvaOrg/vibe) (GPL-3.0).
+Do not use the upstream `install.sh`. Its rolling binary maps the overlay before layer-shell initialization.
+Hyprland then shows the overlay as a floating window, not as a click-through layer.
+`patches/lumn-layer-shell-init.patch` fixes this. It also removes a startup panic in tao.
+
+```sh
+src="$HOME/.local/share/lumn/source"
+if [ ! -e "$src/.git" ]; then
+    git clone https://github.com/TattvaOrg/vibe "$src"
+fi
+git -C "$src" checkout --detach ba14d02b33f76ce076fa055d03b9b51ca9da4a61
+git -C "$src" apply "$PWD/patches/lumn-layer-shell-init.patch"
+(cd "$src" && npm install && npm run tauri build -- --no-bundle)
+install -Dm755 "$src/src-tauri/target/release/lumn" "$HOME/.local/lib/lumn/lumn"
+install -Dm644 "$src/assets/icons/logo.svg" "$HOME/.local/share/icons/hicolor/scalable/apps/lumn.svg"
+```
+
+`home/.local/bin/lumn` starts the binary. It sets `target.object = easyeffects_sink` through `PIPEWIRE_PROPS`.
+Lumn then reads all application audio before the device preset, so its bass response does not change with speaker, Bluetooth, or USB DSP.
+WirePlumber uses the default sink monitor when EasyEffects is not running.
+Check the link with `pw-link -l | grep -A1 lumn-audio-monitor:input`. The inputs must come from `easyeffects_sink:monitor_FL` and `monitor_FR`.
+Check the overlay with `hyprctl layers`. It must show the `lumn-overlay` namespace, and `hyprctl clients` must not list a Lumn window.
+
 ## Special state
 
 Fish universal variables are machine state, not files to publish. The local setting `MISE_FISH_AUTO_ACTIVATE=0` prevents the vendor hook from changing PATH. Set it on a new installation with `set -U MISE_FISH_AUTO_ACTIVATE 0`. Keep personal wallpaper assets outside Git unless redistribution rights are clear.
