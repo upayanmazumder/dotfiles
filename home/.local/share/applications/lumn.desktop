@@ -1,8 +1,0 @@
-[Desktop Entry]
-Name=Lumn
-Comment=Ambient screen-edge rim lighting synced to music
-Exec=/home/upayan/.local/bin/lumn
-Icon=lumn
-Terminal=false
-Type=Application
-Categories=AudioVideo;Utility;

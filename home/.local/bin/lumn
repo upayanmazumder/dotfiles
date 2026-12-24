@@ -1,7 +1,0 @@
-#!/bin/sh
-# Lumn (TattvaOrg/vibe), built from source with a layer-shell init fix.
-# Capture the EasyEffects sink monitor: all app audio before device DSP,
-# stable across speaker/Bluetooth/USB switches. WirePlumber falls back to
-# the default sink monitor when EasyEffects is not running.
-export PIPEWIRE_PROPS="{ target.object = easyeffects_sink }"
-exec "$HOME/.local/lib/lumn/lumn" "$@"
