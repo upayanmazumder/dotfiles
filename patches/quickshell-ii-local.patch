@@ -2169,7 +2169,7 @@ index 00000000..3ffb8fa9
 +    }
 +}
 diff --git a/modules/ii/background/Background.qml b/modules/ii/background/Background.qml
-index 7841fe1d..9501336e 100644
+index 7841fe1..921bccf 100644
 --- a/modules/ii/background/Background.qml
 +++ b/modules/ii/background/Background.qml
 @@ -14,9 +14,6 @@ import Quickshell.Io
@@ -2191,7 +2191,35 @@ index 7841fe1d..9501336e 100644
          anchors {
              top: true
              bottom: true
-@@ -254,27 +253,10 @@ Variants {
+@@ -224,6 +223,27 @@ Variants {
+                 }
+             }
+ 
++            Item {
++                id: lockArtBackdrop
++                anchors.fill: parent
++                visible: PenumbraLockTheme.ready && !bgRoot.wallpaperSafetyTriggered
++                    && lockArt.status === Image.Ready
++
++                Image {
++                    id: lockArt
++                    anchors.fill: parent
++                    source: bgRoot.wallpaperSafetyTriggered ? "" : PenumbraLockTheme.cover
++                    fillMode: Image.PreserveAspectCrop
++                    asynchronous: true
++                }
++
++                Rectangle {
++                    anchors.fill: parent
++                    color: CF.ColorUtils.mix("#101016", PenumbraLockTheme.secondary, 0.84)
++                    opacity: 0.48
++                }
++            }
++
+             WidgetCanvas {
+                 id: widgetCanvas
+                 width: parent.width
+@@ -254,27 +274,10 @@ Variants {
                      }
                  }
  
@@ -2218,7 +2246,7 @@ index 7841fe1d..9501336e 100644
 -                    }
 +                WidgetsLoader {
 +                    screen: bgRoot.screen
-+                    wallpaperItem: wallpaper
++                    wallpaperItem: lockArtBackdrop.visible ? lockArtBackdrop : wallpaper
 +                    wallpaperSafetyTriggered: bgRoot.wallpaperSafetyTriggered
                  }
              }
@@ -4542,7 +4570,7 @@ index 34b2c573..f6be16e1 100644
              x: root.vertical ? null : indicatorPosition
              y: root.vertical ? indicatorPosition : null
 diff --git a/modules/ii/lock/LockSurface.qml b/modules/ii/lock/LockSurface.qml
-index 4eb709c0..de3335fb 100644
+index 4eb709c..251aeff 100644
 --- a/modules/ii/lock/LockSurface.qml
 +++ b/modules/ii/lock/LockSurface.qml
 @@ -11,6 +11,8 @@ import qs.modules.common.panels.lock
@@ -4554,7 +4582,22 @@ index 4eb709c0..de3335fb 100644
  
  MouseArea {
      id: root
-@@ -96,6 +98,47 @@ MouseArea {
+@@ -19,6 +21,14 @@ MouseArea {
+     property bool showInputField: active || context.currentText.length > 0
+     readonly property bool requirePasswordToPower: Config.options.lock.security.requirePasswordToPower
+ 
++    function accentInk(color) {
++        function linear(channel) {
++            return channel <= 0.04045 ? channel / 12.92 : Math.pow((channel + 0.055) / 1.055, 2.4);
++        }
++        const luminance = 0.2126 * linear(color.r) + 0.7152 * linear(color.g) + 0.0722 * linear(color.b);
++        return luminance > 0.179 ? "black" : "white";
++    }
++
+     // Force focus on entry
+     function forceFieldFocus() {
+         passwordBox.forceActiveFocus();
+@@ -96,6 +106,47 @@ MouseArea {
      //     }
      // }
  
@@ -4602,6 +4645,50 @@ index 4eb709c0..de3335fb 100644
      // Main toolbar: password box
      Toolbar {
          id: mainIsland
+@@ -136,8 +187,10 @@ MouseArea {
+             // Style
+             clip: true
+             font.pixelSize: Appearance.font.pixelSize.small
+-            selectedTextColor: materialShapeChars ? "transparent" : Appearance.colors.colOnSecondaryContainer
+-            selectionColor: materialShapeChars ? "transparent" : Appearance.colors.colSecondaryContainer
++            selectedTextColor: materialShapeChars ? "transparent"
++                : (PenumbraLockTheme.ready ? root.accentInk(PenumbraLockTheme.secondary) : Appearance.colors.colOnSecondaryContainer)
++            selectionColor: materialShapeChars ? "transparent"
++                : (PenumbraLockTheme.ready ? PenumbraLockTheme.secondary : Appearance.colors.colSecondaryContainer)
+ 
+             // Password
+             enabled: !root.context.unlockInProgress
+@@ -196,6 +249,8 @@ MouseArea {
+                     selectionStart: passwordBox.selectionStart
+                     selectionEnd: passwordBox.selectionEnd
+                     cursorPosition: passwordBox.cursorPosition
++                    selectionColor: PenumbraLockTheme.ready ? PenumbraLockTheme.secondary : Appearance.colors.colSecondaryContainer
++                    selectedTextColor: PenumbraLockTheme.ready ? root.accentInk(selectionColor) : Appearance.colors.colOnSecondaryContainer
+                 }
+             }
+         }
+@@ -205,7 +260,10 @@ MouseArea {
+             implicitWidth: height
+             toggled: true
+             enabled: !root.context.unlockInProgress
+-            colBackgroundToggled: Appearance.colors.colPrimary
++            colBackgroundToggled: PenumbraLockTheme.ready ? PenumbraLockTheme.primary : Appearance.colors.colPrimary
++            colBackgroundToggledHover: PenumbraLockTheme.ready
++                ? ColorUtils.mix(PenumbraLockTheme.primary, Appearance.colors.colPrimaryHover, 0.85)
++                : Appearance.colors.colPrimaryHover
+ 
+             onClicked: root.context.tryUnlock()
+ 
+@@ -223,7 +281,8 @@ MouseArea {
+                         return "restart_alt";
+                     }
+                 }
+-                color: confirmButton.enabled ? Appearance.colors.colOnPrimary : Appearance.colors.colSubtext
++                color: !confirmButton.enabled ? Appearance.colors.colSubtext
++                    : (PenumbraLockTheme.ready ? root.accentInk(confirmButton.buttonColor) : Appearance.colors.colOnPrimary)
+             }
+         }
+     }
 diff --git a/modules/ii/mediaControls/PlayerControl.qml b/modules/ii/mediaControls/PlayerControl.qml
 index 7f0eabbc..a24cc2af 100644
 --- a/modules/ii/mediaControls/PlayerControl.qml
@@ -7688,3 +7775,149 @@ index 13cf7af4..0cd1a98a 100644
      }
  
  
+diff --git a/services/PenumbraLockTheme.qml b/services/PenumbraLockTheme.qml
+new file mode 100644
+index 0000000..2bfc726
+--- /dev/null
++++ b/services/PenumbraLockTheme.qml
+@@ -0,0 +1,140 @@
++pragma Singleton
++pragma ComponentBehavior: Bound
++
++import QtQuick
++import Quickshell
++import Quickshell.Io
++import qs
++
++Singleton {
++    id: root
++
++    readonly property bool ready: snapshot.locked && snapshot.ownerPresent
++        && snapshot.palette !== null && coverImage.status === Image.Ready
++    readonly property url cover: root.ready ? coverImage.source : ""
++    readonly property color primary: root.ready ? snapshot.palette[0] : "transparent"
++    readonly property color secondary: root.ready ? snapshot.palette[1] : "transparent"
++
++    QtObject {
++        id: snapshot
++
++        readonly property bool locked: GlobalStates.screenLocked
++        readonly property string runtime: Quickshell.env("XDG_RUNTIME_DIR") ?? ""
++        readonly property string directory: runtime.startsWith("/") ? runtime + "/penumbra" : ""
++        readonly property string coverUrl: "file://" + directory.split("/").map(encodeURIComponent).join("/") + "/cover.png"
++
++        property int lockGeneration: 0
++        property bool ownerPresent: false
++        property string stateRevision: ""
++        property var palette: null
++        property string coverRevision: ""
++        property string pngRevision: ""
++
++        onLockedChanged: {
++            if (locked)
++                return;
++
++            lockGeneration++;
++            probe.running = false;
++            ownerPresent = false;
++            stateRevision = "";
++            palette = null;
++            coverRevision = "";
++            pngRevision = "";
++        }
++
++        function parsePalette(text: string): var {
++            let state;
++            try {
++                state = JSON.parse(text);
++            } catch (_) {
++                return null;
++            }
++
++            const track = state?.track;
++            const colors = state?.palette;
++            const hex = /^#[0-9a-f]{6}$/i;
++            if (!track || typeof track.title !== "string" || !Array.isArray(colors) || colors.length !== 2
++                || colors.some(color => typeof color !== "string" || !hex.test(color)))
++                return null;
++            return colors;
++        }
++
++        function applyProbe(text: string): void {
++            // The header carries revisions and the PNG signature result. Only a changed state has a body.
++            const header = /^([^\n]*)\n([^\n]*)\n([01])\n/.exec(text);
++            if (!header) {
++                ownerPresent = false;
++                return;
++            }
++
++            const [, state, art, isPng] = header;
++            if (stateRevision !== state) {
++                stateRevision = state;
++                palette = state ? parsePalette(text.slice(header[0].length)) : null;
++            }
++            if (coverRevision !== art) {
++                coverRevision = art;
++                pngRevision = isPng === "1" ? art : "";
++            }
++            ownerPresent = true;
++        }
++    }
++
++    Timer {
++        interval: 1000
++        repeat: true
++        triggeredOnStart: true
++        running: snapshot.locked && snapshot.directory !== ""
++        onTriggered: {
++            if (probe.running)
++                return;
++            probe.lockGeneration = snapshot.lockGeneration;
++            probe.running = true;
++        }
++    }
++
++    Process {
++        id: probe
++        property int lockGeneration: -1
++
++        // Ask the bus itself about ownership, without contacting or activating Penumbra.
++        // Inodes and nanosecond timestamps distinguish atomic replacements at the same path.
++        environment: ({ LC_ALL: "C" })
++        command: ["timeout", "-k", "0.2s", "0.8s", "sh", "-c", `
++            [ -d "$1" ] || exit 1
++            busctl --user --auto-start=no call org.freedesktop.DBus /org/freedesktop/DBus \
++                org.freedesktop.DBus GetNameOwner s dev.upayan.Penumbra >/dev/null 2>&1 || exit 1
++
++            revision() {
++                [ -f "$1" ] && [ ! -L "$1" ] && stat -c '%d:%i:%s:%y:%z' -- "$1" 2>/dev/null
++            }
++            state=$(revision "$1/state.json")
++            art=$(revision "$1/cover.png")
++            png=0
++            if [ -n "$art" ] && [ "$art" != "$3" ] &&
++                [ "$(od -An -tx1 -N8 -- "$1/cover.png" 2>/dev/null)" = ' 89 50 4e 47 0d 0a 1a 0a' ]; then
++                png=1
++            fi
++            printf '%s\\n' "$state" "$art" "$png"
++            if [ -n "$state" ] && [ "$state" != "$2" ]; then
++                cat -- "$1/state.json"
++            fi
++        `, "penumbra-lock-theme", snapshot.directory, snapshot.stateRevision, snapshot.coverRevision]
++
++        stdout: StdioCollector { id: probeOutput }
++        onExited: (code, status) => {
++            if (!snapshot.locked || snapshot.lockGeneration !== probe.lockGeneration)
++                return;
++            snapshot.applyProbe(code === 0 && status === 0 ? probeOutput.text : "");
++        }
++    }
++
++    Image {
++        id: coverImage
++        visible: false
++        asynchronous: true
++        source: snapshot.locked && snapshot.pngRevision !== ""
++            ? snapshot.coverUrl + "?revision=" + encodeURIComponent(snapshot.pngRevision) : ""
++    }
++}

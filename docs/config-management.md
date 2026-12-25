@@ -88,6 +88,10 @@ Each collector compares its response with the previous response before parsing J
 This prevents repeated workspace, monitor, and wallpaper calculations when the data does not change.
 The initial refresh remains immediate. Existing widgets and visual effects remain enabled.
 
+While locked, Quickshell uses Penumbra's cover art and palette when the daemon owns its session bus name.
+Quickshell keeps its usual wallpaper and colors when the daemon stops or the cover is unavailable.
+The integration does not change Win+L, hypridle, or authentication.
+
 Do not leave the desktop shell under an assistant's process supervisor.
 Terminating Quickshell while it owns a session lock can leave an unusable solid-colour screen.
 The compositor keeps the session locked for security.

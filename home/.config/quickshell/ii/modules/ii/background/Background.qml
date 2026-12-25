@@ -223,6 +223,27 @@ Variants {
                 }
             }
 
+            Item {
+                id: lockArtBackdrop
+                anchors.fill: parent
+                visible: PenumbraLockTheme.ready && !bgRoot.wallpaperSafetyTriggered
+                    && lockArt.status === Image.Ready
+
+                Image {
+                    id: lockArt
+                    anchors.fill: parent
+                    source: bgRoot.wallpaperSafetyTriggered ? "" : PenumbraLockTheme.cover
+                    fillMode: Image.PreserveAspectCrop
+                    asynchronous: true
+                }
+
+                Rectangle {
+                    anchors.fill: parent
+                    color: CF.ColorUtils.mix("#101016", PenumbraLockTheme.secondary, 0.84)
+                    opacity: 0.48
+                }
+            }
+
             WidgetCanvas {
                 id: widgetCanvas
                 width: parent.width
@@ -255,7 +276,7 @@ Variants {
 
                 WidgetsLoader {
                     screen: bgRoot.screen
-                    wallpaperItem: wallpaper
+                    wallpaperItem: lockArtBackdrop.visible ? lockArtBackdrop : wallpaper
                     wallpaperSafetyTriggered: bgRoot.wallpaperSafetyTriggered
                 }
             }

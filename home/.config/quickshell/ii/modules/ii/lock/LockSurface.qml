@@ -21,6 +21,14 @@ MouseArea {
     property bool showInputField: active || context.currentText.length > 0
     readonly property bool requirePasswordToPower: Config.options.lock.security.requirePasswordToPower
 
+    function accentInk(color) {
+        function linear(channel) {
+            return channel <= 0.04045 ? channel / 12.92 : Math.pow((channel + 0.055) / 1.055, 2.4);
+        }
+        const luminance = 0.2126 * linear(color.r) + 0.7152 * linear(color.g) + 0.0722 * linear(color.b);
+        return luminance > 0.179 ? "black" : "white";
+    }
+
     // Force focus on entry
     function forceFieldFocus() {
         passwordBox.forceActiveFocus();
@@ -179,8 +187,10 @@ MouseArea {
             // Style
             clip: true
             font.pixelSize: Appearance.font.pixelSize.small
-            selectedTextColor: materialShapeChars ? "transparent" : Appearance.colors.colOnSecondaryContainer
-            selectionColor: materialShapeChars ? "transparent" : Appearance.colors.colSecondaryContainer
+            selectedTextColor: materialShapeChars ? "transparent"
+                : (PenumbraLockTheme.ready ? root.accentInk(PenumbraLockTheme.secondary) : Appearance.colors.colOnSecondaryContainer)
+            selectionColor: materialShapeChars ? "transparent"
+                : (PenumbraLockTheme.ready ? PenumbraLockTheme.secondary : Appearance.colors.colSecondaryContainer)
 
             // Password
             enabled: !root.context.unlockInProgress
@@ -239,6 +249,8 @@ MouseArea {
                     selectionStart: passwordBox.selectionStart
                     selectionEnd: passwordBox.selectionEnd
                     cursorPosition: passwordBox.cursorPosition
+                    selectionColor: PenumbraLockTheme.ready ? PenumbraLockTheme.secondary : Appearance.colors.colSecondaryContainer
+                    selectedTextColor: PenumbraLockTheme.ready ? root.accentInk(selectionColor) : Appearance.colors.colOnSecondaryContainer
                 }
             }
         }
@@ -248,7 +260,10 @@ MouseArea {
             implicitWidth: height
             toggled: true
             enabled: !root.context.unlockInProgress
-            colBackgroundToggled: Appearance.colors.colPrimary
+            colBackgroundToggled: PenumbraLockTheme.ready ? PenumbraLockTheme.primary : Appearance.colors.colPrimary
+            colBackgroundToggledHover: PenumbraLockTheme.ready
+                ? ColorUtils.mix(PenumbraLockTheme.primary, Appearance.colors.colPrimaryHover, 0.85)
+                : Appearance.colors.colPrimaryHover
 
             onClicked: root.context.tryUnlock()
 
@@ -266,7 +281,8 @@ MouseArea {
                         return "restart_alt";
                     }
                 }
-                color: confirmButton.enabled ? Appearance.colors.colOnPrimary : Appearance.colors.colSubtext
+                color: !confirmButton.enabled ? Appearance.colors.colSubtext
+                    : (PenumbraLockTheme.ready ? root.accentInk(confirmButton.buttonColor) : Appearance.colors.colOnPrimary)
             }
         }
     }
