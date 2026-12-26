@@ -39,6 +39,31 @@ MouseArea {
             forceFieldFocus();
         }
     }
+    // The session lock hides the background layer. Fill the lock surface with the cover.
+    Item {
+        id: penumbraBackdrop
+        z: -1
+        anchors.fill: parent
+        visible: PenumbraLockTheme.ready && penumbraCover.status === Image.Ready
+        clip: true
+
+        Image {
+            id: penumbraCover
+            anchors.centerIn: parent
+            width: parent.width * Config.options.background.parallax.workspaceZoom
+            height: parent.height * Config.options.background.parallax.workspaceZoom
+            source: PenumbraLockTheme.cover
+            fillMode: Image.PreserveAspectCrop
+            asynchronous: true
+        }
+
+        Rectangle {
+            anchors.fill: parent
+            color: ColorUtils.mix("#101016", PenumbraLockTheme.secondary, 0.84)
+            opacity: 0.36
+        }
+    }
+
     hoverEnabled: true
     acceptedButtons: Qt.LeftButton
     onPressed: mouse => {

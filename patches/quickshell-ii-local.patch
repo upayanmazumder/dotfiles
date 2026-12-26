@@ -6,7 +6,7 @@
 # Apply from ~/.config/quickshell/ii: git apply --binary /path/to/quickshell-ii-local.patch
 
 diff --git a/GlobalStates.qml b/GlobalStates.qml
-index bfb531e6..508c5fd8 100644
+index bfb531e..508c5fd 100644
 --- a/GlobalStates.qml
 +++ b/GlobalStates.qml
 @@ -14,6 +14,7 @@ Singleton {
@@ -18,7 +18,7 @@ index bfb531e6..508c5fd8 100644
      property bool osdVolumeOpen: false
      property bool oskOpen: false
 diff --git a/modules/common/Appearance.qml b/modules/common/Appearance.qml
-index bedf01eb..6acb9af4 100644
+index bedf01e..6acb9af 100644
 --- a/modules/common/Appearance.qml
 +++ b/modules/common/Appearance.qml
 @@ -1,5 +1,7 @@
@@ -139,7 +139,7 @@ index bedf01eb..6acb9af4 100644
      }
  
 diff --git a/modules/common/Config.qml b/modules/common/Config.qml
-index 5fcd1bbd..5caa1da2 100644
+index 5fcd1bb..5caa1da 100644
 --- a/modules/common/Config.qml
 +++ b/modules/common/Config.qml
 @@ -137,6 +137,63 @@ Singleton {
@@ -297,7 +297,7 @@ index 5fcd1bbd..5caa1da2 100644
  
              property JsonObject networking: JsonObject {
 diff --git a/modules/common/Directories.qml b/modules/common/Directories.qml
-index 78b0a9ed..1ed886dc 100644
+index 78b0a9e..1ed886d 100644
 --- a/modules/common/Directories.qml
 +++ b/modules/common/Directories.qml
 @@ -48,8 +48,11 @@ Singleton {
@@ -313,7 +313,7 @@ index 78b0a9ed..1ed886dc 100644
      // Cleanup on init
      Component.onCompleted: {
 diff --git a/modules/common/models/quickToggles/GameModeToggle.qml b/modules/common/models/quickToggles/GameModeToggle.qml
-index 79dd9866..aa062d15 100644
+index 79dd986..aa062d1 100644
 --- a/modules/common/models/quickToggles/GameModeToggle.qml
 +++ b/modules/common/models/quickToggles/GameModeToggle.qml
 @@ -1,4 +1,5 @@
@@ -366,7 +366,7 @@ index 79dd9866..aa062d15 100644
 \ No newline at end of file
 diff --git a/modules/common/models/quickToggles/HotspotToggle.qml b/modules/common/models/quickToggles/HotspotToggle.qml
 new file mode 100644
-index 00000000..d719dfae
+index 0000000..d719dfa
 --- /dev/null
 +++ b/modules/common/models/quickToggles/HotspotToggle.qml
 @@ -0,0 +1,54 @@
@@ -426,7 +426,7 @@ index 00000000..d719dfae
 +}
 diff --git a/modules/common/shaders/liquidglass.frag b/modules/common/shaders/liquidglass.frag
 new file mode 100644
-index 00000000..ed39b4e0
+index 0000000..ed39b4e
 --- /dev/null
 +++ b/modules/common/shaders/liquidglass.frag
 @@ -0,0 +1,126 @@
@@ -695,7 +695,7 @@ HcmV?d00001
 
 diff --git a/modules/common/widgets/AndroidClock.qml b/modules/common/widgets/AndroidClock.qml
 new file mode 100644
-index 00000000..eb1c66a4
+index 0000000..eb1c66a
 --- /dev/null
 +++ b/modules/common/widgets/AndroidClock.qml
 @@ -0,0 +1,129 @@
@@ -830,7 +830,7 @@ index 00000000..eb1c66a4
 +}
 diff --git a/modules/common/widgets/ComboChevronBadge.qml b/modules/common/widgets/ComboChevronBadge.qml
 new file mode 100644
-index 00000000..5d2d1790
+index 0000000..5d2d179
 --- /dev/null
 +++ b/modules/common/widgets/ComboChevronBadge.qml
 @@ -0,0 +1,41 @@
@@ -877,7 +877,7 @@ index 00000000..5d2d1790
 +}
 diff --git a/modules/common/widgets/FlipCard.qml b/modules/common/widgets/FlipCard.qml
 new file mode 100644
-index 00000000..5048623f
+index 0000000..5048623
 --- /dev/null
 +++ b/modules/common/widgets/FlipCard.qml
 @@ -0,0 +1,28 @@
@@ -911,7 +911,7 @@ index 00000000..5048623f
 +}
 diff --git a/modules/common/widgets/LiquidGlassEffect.qml b/modules/common/widgets/LiquidGlassEffect.qml
 new file mode 100644
-index 00000000..f745f256
+index 0000000..f745f25
 --- /dev/null
 +++ b/modules/common/widgets/LiquidGlassEffect.qml
 @@ -0,0 +1,123 @@
@@ -1040,7 +1040,7 @@ index 00000000..f745f256
 +}
 diff --git a/modules/common/widgets/Lyrics.qml b/modules/common/widgets/Lyrics.qml
 new file mode 100644
-index 00000000..a70cc124
+index 0000000..a70cc12
 --- /dev/null
 +++ b/modules/common/widgets/Lyrics.qml
 @@ -0,0 +1,106 @@
@@ -1152,7 +1152,7 @@ index 00000000..a70cc124
 +}
 \ No newline at end of file
 diff --git a/modules/common/widgets/MaterialLoadingIndicator.qml b/modules/common/widgets/MaterialLoadingIndicator.qml
-index 502cd1a3..3ba7b99e 100644
+index 502cd1a..3ba7b99 100644
 --- a/modules/common/widgets/MaterialLoadingIndicator.qml
 +++ b/modules/common/widgets/MaterialLoadingIndicator.qml
 @@ -9,6 +9,8 @@ Rectangle {
@@ -1165,7 +1165,7 @@ index 502cd1a3..3ba7b99e 100644
      // Size, color
      property double implicitSize: 48
 diff --git a/modules/common/widgets/MaterialShapeWrappedMaterialSymbol.qml b/modules/common/widgets/MaterialShapeWrappedMaterialSymbol.qml
-index b6abd1e9..bf98c73a 100644
+index b6abd1e..bf98c73 100644
 --- a/modules/common/widgets/MaterialShapeWrappedMaterialSymbol.qml
 +++ b/modules/common/widgets/MaterialShapeWrappedMaterialSymbol.qml
 @@ -8,6 +8,7 @@ MaterialShape {
@@ -1178,7 +1178,7 @@ index b6abd1e9..bf98c73a 100644
      color: Appearance.colors.colSecondaryContainer
 diff --git a/modules/common/widgets/ResizeHandler.qml b/modules/common/widgets/ResizeHandler.qml
 new file mode 100644
-index 00000000..224d44ac
+index 0000000..224d44a
 --- /dev/null
 +++ b/modules/common/widgets/ResizeHandler.qml
 @@ -0,0 +1,175 @@
@@ -1360,7 +1360,7 @@ index 00000000..224d44ac
 \ No newline at end of file
 diff --git a/modules/common/widgets/StyledComboBoxSearch.qml b/modules/common/widgets/StyledComboBoxSearch.qml
 new file mode 100644
-index 00000000..daa49673
+index 0000000..daa4967
 --- /dev/null
 +++ b/modules/common/widgets/StyledComboBoxSearch.qml
 @@ -0,0 +1,347 @@
@@ -1714,7 +1714,7 @@ index 00000000..daa49673
 \ No newline at end of file
 diff --git a/modules/common/widgets/StyledTextEditMenu.qml b/modules/common/widgets/StyledTextEditMenu.qml
 new file mode 100644
-index 00000000..79eba1ac
+index 0000000..79eba1a
 --- /dev/null
 +++ b/modules/common/widgets/StyledTextEditMenu.qml
 @@ -0,0 +1,160 @@
@@ -1879,7 +1879,7 @@ index 00000000..79eba1ac
 +    }
 +}
 diff --git a/modules/common/widgets/ToolbarTabBar.qml b/modules/common/widgets/ToolbarTabBar.qml
-index 708b30bd..76d2c472 100644
+index 708b30b..76d2c47 100644
 --- a/modules/common/widgets/ToolbarTabBar.qml
 +++ b/modules/common/widgets/ToolbarTabBar.qml
 @@ -56,18 +56,18 @@ Item {
@@ -1906,7 +1906,7 @@ index 708b30bd..76d2c472 100644
          width: Math.max(rightBound.idx1, rightBound.idx2) - x
 diff --git a/modules/common/widgets/TouchpadScrollArea.qml b/modules/common/widgets/TouchpadScrollArea.qml
 new file mode 100644
-index 00000000..e5f42e99
+index 0000000..e5f42e9
 --- /dev/null
 +++ b/modules/common/widgets/TouchpadScrollArea.qml
 @@ -0,0 +1,113 @@
@@ -2025,7 +2025,7 @@ index 00000000..e5f42e99
 +}
 diff --git a/modules/common/widgets/WallpaperGlass.qml b/modules/common/widgets/WallpaperGlass.qml
 new file mode 100644
-index 00000000..1a60860d
+index 0000000..1a60860
 --- /dev/null
 +++ b/modules/common/widgets/WallpaperGlass.qml
 @@ -0,0 +1,29 @@
@@ -2060,7 +2060,7 @@ index 00000000..1a60860d
 +}
 diff --git a/modules/common/widgets/WidgetCard.qml b/modules/common/widgets/WidgetCard.qml
 new file mode 100644
-index 00000000..98063805
+index 0000000..9806380
 --- /dev/null
 +++ b/modules/common/widgets/WidgetCard.qml
 @@ -0,0 +1,30 @@
@@ -2096,7 +2096,7 @@ index 00000000..98063805
 +}
 diff --git a/modules/common/widgets/WidgetFlipHandle.qml b/modules/common/widgets/WidgetFlipHandle.qml
 new file mode 100644
-index 00000000..3ffb8fa9
+index 0000000..3ffb8fa
 --- /dev/null
 +++ b/modules/common/widgets/WidgetFlipHandle.qml
 @@ -0,0 +1,68 @@
@@ -2253,7 +2253,7 @@ index 7841fe1..921bccf 100644
          }
 diff --git a/modules/ii/background/WidgetsLoader.qml b/modules/ii/background/WidgetsLoader.qml
 new file mode 100644
-index 00000000..baface25
+index 0000000..baface2
 --- /dev/null
 +++ b/modules/ii/background/WidgetsLoader.qml
 @@ -0,0 +1,157 @@
@@ -2415,7 +2415,7 @@ index 00000000..baface25
 +    }
 +}
 diff --git a/modules/ii/background/widgets/AbstractBackgroundWidget.qml b/modules/ii/background/widgets/AbstractBackgroundWidget.qml
-index 6d8c1459..deb00c5e 100644
+index 6d8c145..deb00c5 100644
 --- a/modules/ii/background/widgets/AbstractBackgroundWidget.qml
 +++ b/modules/ii/background/widgets/AbstractBackgroundWidget.qml
 @@ -15,13 +15,16 @@ AbstractWidget {
@@ -2454,7 +2454,7 @@ index 6d8c1459..deb00c5e 100644
      property bool dominantColorIsDark: dominantColor.hslLightness < 0.5
 diff --git a/modules/ii/background/widgets/calendar/CalendarWidget.qml b/modules/ii/background/widgets/calendar/CalendarWidget.qml
 new file mode 100644
-index 00000000..c1cad720
+index 0000000..c1cad72
 --- /dev/null
 +++ b/modules/ii/background/widgets/calendar/CalendarWidget.qml
 @@ -0,0 +1,511 @@
@@ -2971,7 +2971,7 @@ index 00000000..c1cad720
 +}
 diff --git a/modules/ii/background/widgets/media/MediaWidget.qml b/modules/ii/background/widgets/media/MediaWidget.qml
 new file mode 100644
-index 00000000..81bb17f4
+index 0000000..81bb17f
 --- /dev/null
 +++ b/modules/ii/background/widgets/media/MediaWidget.qml
 @@ -0,0 +1,910 @@
@@ -3887,7 +3887,7 @@ index 00000000..81bb17f4
 +}
 diff --git a/modules/ii/background/widgets/resources/ResourcesWidget.qml b/modules/ii/background/widgets/resources/ResourcesWidget.qml
 new file mode 100644
-index 00000000..e4c4fa48
+index 0000000..e4c4fa4
 --- /dev/null
 +++ b/modules/ii/background/widgets/resources/ResourcesWidget.qml
 @@ -0,0 +1,118 @@
@@ -4011,7 +4011,7 @@ index 00000000..e4c4fa48
 +}
 diff --git a/modules/ii/background/widgets/visualizer/AudioVisualizerWidget.qml b/modules/ii/background/widgets/visualizer/AudioVisualizerWidget.qml
 new file mode 100644
-index 00000000..aa1f30f6
+index 0000000..aa1f30f
 --- /dev/null
 +++ b/modules/ii/background/widgets/visualizer/AudioVisualizerWidget.qml
 @@ -0,0 +1,65 @@
@@ -4082,7 +4082,7 @@ index 00000000..aa1f30f6
 +}
 diff --git a/modules/ii/background/widgets/worldclock/WorldClockWidget.qml b/modules/ii/background/widgets/worldclock/WorldClockWidget.qml
 new file mode 100644
-index 00000000..a47d56cb
+index 0000000..a47d56c
 --- /dev/null
 +++ b/modules/ii/background/widgets/worldclock/WorldClockWidget.qml
 @@ -0,0 +1,355 @@
@@ -4442,7 +4442,7 @@ index 00000000..a47d56cb
 +    }
 +}
 diff --git a/modules/ii/bar/BarContent.qml b/modules/ii/bar/BarContent.qml
-index 3bec7589..29692b26 100644
+index 3bec758..29692b2 100644
 --- a/modules/ii/bar/BarContent.qml
 +++ b/modules/ii/bar/BarContent.qml
 @@ -41,7 +41,7 @@ Item { // Bar content region
@@ -4487,7 +4487,7 @@ index 3bec7589..29692b26 100644
                  visible: root.useShortenedForm === 0
                  Layout.fillWidth: false
 diff --git a/modules/ii/bar/BarGroup.qml b/modules/ii/bar/BarGroup.qml
-index 35769e40..745c7a05 100644
+index 35769e4..745c7a0 100644
 --- a/modules/ii/bar/BarGroup.qml
 +++ b/modules/ii/bar/BarGroup.qml
 @@ -20,7 +20,7 @@ Item {
@@ -4500,7 +4500,7 @@ index 35769e40..745c7a05 100644
  
      GridLayout {
 diff --git a/modules/ii/bar/LeftSidebarButton.qml b/modules/ii/bar/LeftSidebarButton.qml
-index 6c73ca72..b78baed4 100644
+index 6c73ca7..b78baed 100644
 --- a/modules/ii/bar/LeftSidebarButton.qml
 +++ b/modules/ii/bar/LeftSidebarButton.qml
 @@ -59,7 +59,7 @@ RippleButton {
@@ -4513,7 +4513,7 @@ index 6c73ca72..b78baed4 100644
          Rectangle {
              opacity: root.showPing ? 1 : 0
 diff --git a/modules/ii/bar/UtilButtons.qml b/modules/ii/bar/UtilButtons.qml
-index 615ed653..18e65b6a 100644
+index 615ed65..18e65b6 100644
 --- a/modules/ii/bar/UtilButtons.qml
 +++ b/modules/ii/bar/UtilButtons.qml
 @@ -1,6 +1,7 @@
@@ -4548,7 +4548,7 @@ index 615ed653..18e65b6a 100644
      }
  }
 diff --git a/modules/ii/bar/Workspaces.qml b/modules/ii/bar/Workspaces.qml
-index 34b2c573..f6be16e1 100644
+index 34b2c57..f6be16e 100644
 --- a/modules/ii/bar/Workspaces.qml
 +++ b/modules/ii/bar/Workspaces.qml
 @@ -196,7 +196,7 @@ ButtonMouseArea {
@@ -4570,7 +4570,7 @@ index 34b2c573..f6be16e1 100644
              x: root.vertical ? null : indicatorPosition
              y: root.vertical ? indicatorPosition : null
 diff --git a/modules/ii/lock/LockSurface.qml b/modules/ii/lock/LockSurface.qml
-index 4eb709c..251aeff 100644
+index 4eb709c..382a538 100644
 --- a/modules/ii/lock/LockSurface.qml
 +++ b/modules/ii/lock/LockSurface.qml
 @@ -11,6 +11,8 @@ import qs.modules.common.panels.lock
@@ -4597,7 +4597,39 @@ index 4eb709c..251aeff 100644
      // Force focus on entry
      function forceFieldFocus() {
          passwordBox.forceActiveFocus();
-@@ -96,6 +106,47 @@ MouseArea {
+@@ -29,6 +39,31 @@ MouseArea {
+             forceFieldFocus();
+         }
+     }
++    // The session lock hides the background layer. Fill the lock surface with the cover.
++    Item {
++        id: penumbraBackdrop
++        z: -1
++        anchors.fill: parent
++        visible: PenumbraLockTheme.ready && penumbraCover.status === Image.Ready
++        clip: true
++
++        Image {
++            id: penumbraCover
++            anchors.centerIn: parent
++            width: parent.width * Config.options.background.parallax.workspaceZoom
++            height: parent.height * Config.options.background.parallax.workspaceZoom
++            source: PenumbraLockTheme.cover
++            fillMode: Image.PreserveAspectCrop
++            asynchronous: true
++        }
++
++        Rectangle {
++            anchors.fill: parent
++            color: ColorUtils.mix("#101016", PenumbraLockTheme.secondary, 0.84)
++            opacity: 0.36
++        }
++    }
++
+     hoverEnabled: true
+     acceptedButtons: Qt.LeftButton
+     onPressed: mouse => {
+@@ -96,6 +131,47 @@ MouseArea {
      //     }
      // }
  
@@ -4645,7 +4677,7 @@ index 4eb709c..251aeff 100644
      // Main toolbar: password box
      Toolbar {
          id: mainIsland
-@@ -136,8 +187,10 @@ MouseArea {
+@@ -136,8 +212,10 @@ MouseArea {
              // Style
              clip: true
              font.pixelSize: Appearance.font.pixelSize.small
@@ -4658,7 +4690,7 @@ index 4eb709c..251aeff 100644
  
              // Password
              enabled: !root.context.unlockInProgress
-@@ -196,6 +249,8 @@ MouseArea {
+@@ -196,6 +274,8 @@ MouseArea {
                      selectionStart: passwordBox.selectionStart
                      selectionEnd: passwordBox.selectionEnd
                      cursorPosition: passwordBox.cursorPosition
@@ -4667,7 +4699,7 @@ index 4eb709c..251aeff 100644
                  }
              }
          }
-@@ -205,7 +260,10 @@ MouseArea {
+@@ -205,7 +285,10 @@ MouseArea {
              implicitWidth: height
              toggled: true
              enabled: !root.context.unlockInProgress
@@ -4679,7 +4711,7 @@ index 4eb709c..251aeff 100644
  
              onClicked: root.context.tryUnlock()
  
-@@ -223,7 +281,8 @@ MouseArea {
+@@ -223,7 +306,8 @@ MouseArea {
                          return "restart_alt";
                      }
                  }
@@ -4690,7 +4722,7 @@ index 4eb709c..251aeff 100644
          }
      }
 diff --git a/modules/ii/mediaControls/PlayerControl.qml b/modules/ii/mediaControls/PlayerControl.qml
-index 7f0eabbc..a24cc2af 100644
+index 7f0eabb..a24cc2a 100644
 --- a/modules/ii/mediaControls/PlayerControl.qml
 +++ b/modules/ii/mediaControls/PlayerControl.qml
 @@ -306,6 +306,33 @@ Item { // Player instance
@@ -4729,7 +4761,7 @@ index 7f0eabbc..a24cc2af 100644
  }
 \ No newline at end of file
 diff --git a/modules/ii/notificationPopup/NotificationPopup.qml b/modules/ii/notificationPopup/NotificationPopup.qml
-index 669e3971..8d48b5e5 100644
+index 669e397..8d48b5e 100644
 --- a/modules/ii/notificationPopup/NotificationPopup.qml
 +++ b/modules/ii/notificationPopup/NotificationPopup.qml
 @@ -14,7 +14,7 @@ Scope {
@@ -4742,7 +4774,7 @@ index 669e3971..8d48b5e5 100644
          WlrLayershell.namespace: "quickshell:notificationPopup"
          WlrLayershell.layer: WlrLayer.Overlay
 diff --git a/modules/ii/onScreenDisplay/indicators/VolumeIndicator.qml b/modules/ii/onScreenDisplay/indicators/VolumeIndicator.qml
-index da8a690b..c949d696 100644
+index da8a690..c949d69 100644
 --- a/modules/ii/onScreenDisplay/indicators/VolumeIndicator.qml
 +++ b/modules/ii/onScreenDisplay/indicators/VolumeIndicator.qml
 @@ -4,6 +4,7 @@ import qs.modules.ii.onScreenDisplay
@@ -4754,7 +4786,7 @@ index da8a690b..c949d696 100644
      icon: Audio.sink?.audio.muted ? "volume_off" : "volume_up"
      name: Translation.tr("Volume")
 diff --git a/modules/ii/overview/Overview.qml b/modules/ii/overview/Overview.qml
-index 1d2f5e5c..6b33bb72 100644
+index 1d2f5e5..6b33bb7 100644
 --- a/modules/ii/overview/Overview.qml
 +++ b/modules/ii/overview/Overview.qml
 @@ -14,6 +14,7 @@ import Quickshell.Hyprland
@@ -4840,7 +4872,7 @@ index 1d2f5e5c..6b33bb72 100644
      }
      GlobalShortcut {
 diff --git a/modules/ii/screenCorners/ScreenCorners.qml b/modules/ii/screenCorners/ScreenCorners.qml
-index f8b1e243..224ecb14 100644
+index f8b1e24..224ecb1 100644
 --- a/modules/ii/screenCorners/ScreenCorners.qml
 +++ b/modules/ii/screenCorners/ScreenCorners.qml
 @@ -99,9 +99,7 @@ Scope {
@@ -4866,7 +4898,7 @@ index f8b1e243..224ecb14 100644
                      }
                      onMovedAway: {
 diff --git a/modules/ii/sidebarRight/QuickSliders.qml b/modules/ii/sidebarRight/QuickSliders.qml
-index 01535050..3865f156 100644
+index 0153505..3865f15 100644
 --- a/modules/ii/sidebarRight/QuickSliders.qml
 +++ b/modules/ii/sidebarRight/QuickSliders.qml
 @@ -72,9 +72,13 @@ Rectangle {
@@ -4900,7 +4932,7 @@ index 01535050..3865f156 100644
              }
          }
 diff --git a/modules/ii/sidebarRight/SidebarRightContent.qml b/modules/ii/sidebarRight/SidebarRightContent.qml
-index 412912ed..9ca3fe27 100644
+index 412912e..9ca3fe2 100644
 --- a/modules/ii/sidebarRight/SidebarRightContent.qml
 +++ b/modules/ii/sidebarRight/SidebarRightContent.qml
 @@ -53,8 +53,8 @@ Item {
@@ -4915,7 +4947,7 @@ index 412912ed..9ca3fe27 100644
          radius: Appearance.rounding.screenRounding - Appearance.sizes.hyprlandGapsOut + 1
  
 diff --git a/modules/ii/sidebarRight/quickToggles/AndroidQuickPanel.qml b/modules/ii/sidebarRight/quickToggles/AndroidQuickPanel.qml
-index 8457b3cd..0d391860 100644
+index 8457b3c..0d39186 100644
 --- a/modules/ii/sidebarRight/quickToggles/AndroidQuickPanel.qml
 +++ b/modules/ii/sidebarRight/quickToggles/AndroidQuickPanel.qml
 @@ -29,7 +29,7 @@ AbstractQuickPanel {
@@ -4929,7 +4961,7 @@ index 8457b3cd..0d391860 100644
      readonly property list<var> toggleRows: toggleRowsForList(toggles)
 diff --git a/modules/ii/sidebarRight/quickToggles/androidStyle/AndroidHotspotToggle.qml b/modules/ii/sidebarRight/quickToggles/androidStyle/AndroidHotspotToggle.qml
 new file mode 100644
-index 00000000..22487af1
+index 0000000..22487af
 --- /dev/null
 +++ b/modules/ii/sidebarRight/quickToggles/androidStyle/AndroidHotspotToggle.qml
 @@ -0,0 +1,5 @@
@@ -4939,7 +4971,7 @@ index 00000000..22487af1
 +    toggleModel: HotspotToggle {}
 +}
 diff --git a/modules/ii/sidebarRight/quickToggles/androidStyle/AndroidToggleDelegateChooser.qml b/modules/ii/sidebarRight/quickToggles/androidStyle/AndroidToggleDelegateChooser.qml
-index 01062492..7c6e1f57 100644
+index 0106249..7c6e1f5 100644
 --- a/modules/ii/sidebarRight/quickToggles/androidStyle/AndroidToggleDelegateChooser.qml
 +++ b/modules/ii/sidebarRight/quickToggles/androidStyle/AndroidToggleDelegateChooser.qml
 @@ -148,6 +148,19 @@ DelegateChooser {
@@ -4964,7 +4996,7 @@ index 01062492..7c6e1f57 100644
          required property var modelData
 diff --git a/modules/settings/CampusWifiConfig.qml b/modules/settings/CampusWifiConfig.qml
 new file mode 100644
-index 00000000..d9fe384d
+index 0000000..d9fe384
 --- /dev/null
 +++ b/modules/settings/CampusWifiConfig.qml
 @@ -0,0 +1,247 @@
@@ -5217,7 +5249,7 @@ index 00000000..d9fe384d
 +}
 diff --git a/modules/settings/GlassConfig.qml b/modules/settings/GlassConfig.qml
 new file mode 100644
-index 00000000..aef2e12e
+index 0000000..aef2e12
 --- /dev/null
 +++ b/modules/settings/GlassConfig.qml
 @@ -0,0 +1,18 @@
@@ -5240,7 +5272,7 @@ index 00000000..aef2e12e
 +    LiquidGlassWindowsConfig {}
 +}
 diff --git a/modules/settings/InterfaceConfig.qml b/modules/settings/InterfaceConfig.qml
-index de544ed8..5420c8f7 100644
+index de544ed..5420c8f 100644
 --- a/modules/settings/InterfaceConfig.qml
 +++ b/modules/settings/InterfaceConfig.qml
 @@ -269,9 +269,9 @@ ContentPage {
@@ -5492,7 +5524,7 @@ index 0000000..ff5a50b
 +}
 diff --git a/modules/settings/LiquidGlassConfig.qml b/modules/settings/LiquidGlassConfig.qml
 new file mode 100644
-index 00000000..dcaef70e
+index 0000000..dcaef70
 --- /dev/null
 +++ b/modules/settings/LiquidGlassConfig.qml
 @@ -0,0 +1,286 @@
@@ -5784,7 +5816,7 @@ index 00000000..dcaef70e
 +}
 diff --git a/modules/settings/LiquidGlassWindowsConfig.qml b/modules/settings/LiquidGlassWindowsConfig.qml
 new file mode 100644
-index 00000000..bba61611
+index 0000000..bba6161
 --- /dev/null
 +++ b/modules/settings/LiquidGlassWindowsConfig.qml
 @@ -0,0 +1,732 @@
@@ -6521,7 +6553,7 @@ index 00000000..bba61611
 +    }
 +}
 diff --git a/modules/waffle/actionCenter/mainPage/MainPageBodySliders.qml b/modules/waffle/actionCenter/mainPage/MainPageBodySliders.qml
-index e42f7353..e57b8106 100644
+index e42f735..e57b810 100644
 --- a/modules/waffle/actionCenter/mainPage/MainPageBodySliders.qml
 +++ b/modules/waffle/actionCenter/mainPage/MainPageBodySliders.qml
 @@ -58,6 +58,7 @@ ColumnLayout {
@@ -6534,7 +6566,7 @@ index e42f7353..e57b8106 100644
  
 diff --git a/scripts/lyrics/lyrics.py b/scripts/lyrics/lyrics.py
 new file mode 100755
-index 00000000..84fa3fbf
+index 0000000..84fa3fb
 --- /dev/null
 +++ b/scripts/lyrics/lyrics.py
 @@ -0,0 +1,121 @@
@@ -6662,12 +6694,14 @@ index 00000000..84fa3fbf
 \ No newline at end of file
 diff --git a/scripts/screenshare/toggle.sh b/scripts/screenshare/toggle.sh
 new file mode 100755
-index 00000000..21747996
+index 0000000..044ae4f
 --- /dev/null
 +++ b/scripts/screenshare/toggle.sh
-@@ -0,0 +1,153 @@
+@@ -0,0 +1,175 @@
 +#!/usr/bin/env bash
 +# Screen sharing toggle for Hyprland / wayvnc.
++# The VNC server binds only the current Tailscale IPv4 address, so the session
++# is reachable from the tailnet and nowhere else.
 +# Usage: toggle.sh toggle|start|stop|status
 +set -uo pipefail
 +
@@ -6675,6 +6709,30 @@ index 00000000..21747996
 +RUNTIME="${XDG_RUNTIME_DIR:-/tmp}"
 +PIDFILE="$RUNTIME/screenshare.pid"
 +LOG="$RUNTIME/screenshare.log"
++
++fail() {
++    local msg="$1"
++    local tail_log
++    tail_log=$(tail -n 5 "$LOG" 2>/dev/null)
++    notify-send -u critical "Screen sharing failed" "$msg"$'\n'"$tail_log" 2>/dev/null
++    printf 'error: %s\n%s\n' "$msg" "$tail_log" >&2
++    exit 1
++}
++
++# Print the Tailscale IPv4 address, or fail when Tailscale is not running.
++tailscale_ip() {
++    local state ip
++    state=$(tailscale status --json 2>/dev/null |
++        python3 -c 'import json, sys
++try:
++    print(json.load(sys.stdin).get("BackendState", ""))
++except Exception:
++    print("")' 2>/dev/null)
++    [ "$state" = "Running" ] || return 1
++    ip=$(tailscale ip -4 2>/dev/null | head -1)
++    [ -n "$ip" ] || return 1
++    printf '%s' "$ip"
++}
 +
 +get_output() {
 +    hyprctl monitors -j 2>/dev/null | python3 -c '
@@ -6688,47 +6746,32 @@ index 00000000..21747996
 +    names = [m["name"] for m in monitors if not m.get("disabled")]
 +if names:
 +    print(names[0])
++    sys.exit(0)
++sys.exit(1)
 +' 2>/dev/null
 +}
 +
-+get_ip() {
-+    local ip
-+    ip=$(ip -4 -o addr show dev ap0 scope global 2>/dev/null | awk '{print $4}' | cut -d/ -f1 | head -1)
-+    if [ -z "$ip" ]; then
-+        ip=$(ip -4 route get 1.1.1.1 2>/dev/null | awk '{for (i=1; i<=NF; i++) if ($i=="src") {print $(i+1); exit}}')
-+    fi
-+    if [ -z "$ip" ]; then
-+        ip=$(ip -4 -o addr show scope global 2>/dev/null | awk '$2 != "tailscale0" {print $4}' | cut -d/ -f1 | head -1)
-+    fi
-+    echo "${ip:-127.0.0.1}"
-+}
-+
 +url() {
-+    echo "vnc://$(get_ip):$PORT"
++    local ip
++    ip=$(tailscale_ip) || return 1
++    printf 'vnc://%s:%s' "$ip" "$PORT"
 +}
 +
-+# Port listening AND our recorded process alive.
++# Our recorded process is alive and the exact tailnet listener exists.
 +is_running() {
-+    ss -ltn 2>/dev/null | grep -q ":$PORT " || return 1
 +    [ -f "$PIDFILE" ] || return 1
-+    local pid
++    local pid ip
 +    pid=$(cat "$PIDFILE" 2>/dev/null)
 +    [ -n "$pid" ] || return 1
 +    kill -0 "$pid" 2>/dev/null || return 1
++    ip=$(tailscale_ip) || return 1
++    ss -ltnH "sport = :$PORT" 2>/dev/null |
++        awk '{print $4}' | grep -qx "$ip:$PORT" || return 1
 +    return 0
 +}
 +
 +port_busy() {
-+    ss -ltn 2>/dev/null | grep -q ":$PORT "
-+}
-+
-+fail() {
-+    local msg="$1"
-+    local tail_log
-+    tail_log=$(tail -n 5 "$LOG" 2>/dev/null)
-+    notify-send -u critical "Screen sharing failed" "$msg"$'\n'"$tail_log" 2>/dev/null
-+    printf 'error: %s\n%s\n' "$msg" "$tail_log" >&2
-+    exit 1
++    ss -ltnH "sport = :$PORT" 2>/dev/null | grep -q .
 +}
 +
 +start() {
@@ -6737,18 +6780,20 @@ index 00000000..21747996
 +        url
 +        return 0
 +    fi
++    local ip
++    if ! ip=$(tailscale_ip); then
++        fail "Tailscale is not running, so the tailnet address is unavailable"
++    fi
++    local output
++    if ! output=$(get_output); then
++        fail "No active Hyprland session was found"
++    fi
 +    if port_busy; then
 +        fail "port $PORT is already in use by another process"
 +    fi
 +
-+    local output
-+    output=$(get_output)
 +    : > "$LOG"
-+    if [ -n "$output" ]; then
-+        nohup wayvnc -o "$output" "0.0.0.0:$PORT" >>"$LOG" 2>&1 &
-+    else
-+        nohup wayvnc "0.0.0.0:$PORT" >>"$LOG" 2>&1 &
-+    fi
++    nohup wayvnc -o "$output" "$ip:$PORT" >>"$LOG" 2>&1 &
 +    local pid=$!
 +    echo "$pid" > "$PIDFILE"
 +
@@ -6756,7 +6801,16 @@ index 00000000..21747996
 +        if ! kill -0 "$pid" 2>/dev/null; then
 +            break
 +        fi
-+        if ss -ltn 2>/dev/null | grep -q ":$PORT "; then
++        if ss -ltnH "sport = :$PORT" 2>/dev/null | awk '{print $4}' | grep -qx "$ip:$PORT"; then
++            # WayVNC 0.10 fills capture buffers only after a
++            # zwlr_output_power_v1 event, and Hyprland sends that event only
++            # on a real DPMS change made while a client has started capture.
++            # warmup.py provides that client and cycles DPMS; it is dropped
++            # during the cycle, so later clients receive live frames.
++            SCRIPT_DIR=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
++            if ! timeout 20 python3 "$SCRIPT_DIR/warmup.py" "$ip" "$PORT" >>"$LOG" 2>&1; then
++                printf 'warmup failed; capture may stay blank until the next display power change\n' >>"$LOG"
++            fi
 +            local u
 +            u=$(url)
 +            notify-send "Screen sharing on" "$u" 2>/dev/null
@@ -6772,7 +6826,7 @@ index 00000000..21747996
 +
 +    kill "$pid" 2>/dev/null
 +    rm -f "$PIDFILE"
-+    fail "wayvnc did not open port $PORT (output: ${output:-default})"
++    fail "wayvnc did not open $ip:$PORT (output: ${output:-default})"
 +}
 +
 +stop() {
@@ -6820,7 +6874,7 @@ index 00000000..21747996
 +        ;;
 +esac
 diff --git a/services/Audio.qml b/services/Audio.qml
-index 68ebc3ae..3230062e 100644
+index 68ebc3a..71608a1 100644
 --- a/services/Audio.qml
 +++ b/services/Audio.qml
 @@ -3,6 +3,7 @@ pragma ComponentBehavior: Bound
@@ -6831,19 +6885,16 @@ index 68ebc3ae..3230062e 100644
  import Quickshell.Services.Pipewire
  
  /**
-@@ -18,6 +19,44 @@ Singleton {
+@@ -18,6 +19,41 @@ Singleton {
      readonly property real hardMaxValue: 2.00 // People keep joking about setting volume to 5172% so...
      property string audioTheme: Config.options.sounds.theme
      property real value: sink?.audio.volume ?? 0
-+    // Slider/OSD range. The speaker allows 153% (PulseAudio's UI maximum)
-+    // because its EasyEffects presets reserve the headroom. A connected
-+    // Bluetooth output stays at 100%. Keep in sync with ee-volume.sh.
-+    readonly property real maxVolume: (outputRoute === "headphones" && bluetoothOutputConnected) ? 1.0 : 1.53
++    // Only the internal speaker reserves headroom for gain above 100%.
++    // All external hardware stays at 100%, including DAC and HDMI outputs.
++    readonly property real maxVolume: sink?.name === "alsa_output.pci-0000_04_00.6.HiFi__Speaker__sink" ? 1.53 : 1.0
 +
-+    // Real hardware output routing (speaker vs connected Bluetooth
-+    // headset), independent of the PipeWire default sink above, which
-+    // stays pinned to easyeffects_sink -- see audio-output-switch.sh and
-+    // lib/audio-output-routing.sh for why a separate mechanism is needed.
++    // The hardware default drives EasyEffects and the displayed volume.
++    // The route file retains the speaker/external shortcut state.
 +    property string outputRoute: "speaker" // "speaker" | "headphones", mirrors ~/.config/audio-output-switch/route
 +    readonly property bool bluetoothOutputConnected: root.outputDevices.some(node => (node.name ?? "").startsWith("bluez_output."))
 +
@@ -6876,7 +6927,7 @@ index 68ebc3ae..3230062e 100644
      
      function friendlyDeviceName(node) {
          return (node.nickname || node.description || Translation.tr("Unknown"));
-@@ -49,8 +88,33 @@ Singleton {
+@@ -49,8 +85,33 @@ Singleton {
      signal sinkProtectionTriggered(string reason);
  
      // Controls
@@ -6911,7 +6962,7 @@ index 68ebc3ae..3230062e 100644
      }
  
      function toggleMicMute() {
-@@ -58,15 +122,11 @@ Singleton {
+@@ -58,19 +119,18 @@ Singleton {
      }
  
      function incrementVolume() {
@@ -6930,8 +6981,16 @@ index 68ebc3ae..3230062e 100644
      }
  
      function setDefaultSink(node) {
+-        Pipewire.preferredDefaultAudioSink = node;
++        if (!node || !/^(alsa|bluez)_output\./.test(node.name ?? "")) return;
++        Quickshell.execDetached(["bash", "-c",
++            "exec \"$HOME/.local/bin/audio-output-switch.sh\" device \"$1\"",
++            "audio-output-switch", node.name]);
+     }
+ 
+     function setDefaultSource(node) {
 diff --git a/services/HyprlandData.qml b/services/HyprlandData.qml
-index 5dfedab6..c7414258 100644
+index 5dfedab..c741425 100644
 --- a/services/HyprlandData.qml
 +++ b/services/HyprlandData.qml
 @@ -83,13 +83,27 @@ Singleton {
@@ -7021,7 +7080,7 @@ index 5dfedab6..c7414258 100644
          }
 diff --git a/services/LiquidGlass.qml b/services/LiquidGlass.qml
 new file mode 100644
-index 00000000..7c2fb63d
+index 0000000..7c2fb63
 --- /dev/null
 +++ b/services/LiquidGlass.qml
 @@ -0,0 +1,230 @@
@@ -7258,7 +7317,7 @@ index 00000000..7c2fb63d
 \ No newline at end of file
 diff --git a/services/LyricsService.qml b/services/LyricsService.qml
 new file mode 100644
-index 00000000..1b521155
+index 0000000..1b52115
 --- /dev/null
 +++ b/services/LyricsService.qml
 @@ -0,0 +1,179 @@
@@ -7443,7 +7502,7 @@ index 00000000..1b521155
 +}
 \ No newline at end of file
 diff --git a/services/MprisController.qml b/services/MprisController.qml
-index 7faed227..0ce855f7 100644
+index 7faed22..0ce855f 100644
 --- a/services/MprisController.qml
 +++ b/services/MprisController.qml
 @@ -38,7 +38,13 @@ Singleton {
@@ -7461,9 +7520,155 @@ index 7faed227..0ce855f7 100644
      }
  
  	// Original stuff from fox below
+diff --git a/services/PenumbraLockTheme.qml b/services/PenumbraLockTheme.qml
+new file mode 100644
+index 0000000..2bfc726
+--- /dev/null
++++ b/services/PenumbraLockTheme.qml
+@@ -0,0 +1,140 @@
++pragma Singleton
++pragma ComponentBehavior: Bound
++
++import QtQuick
++import Quickshell
++import Quickshell.Io
++import qs
++
++Singleton {
++    id: root
++
++    readonly property bool ready: snapshot.locked && snapshot.ownerPresent
++        && snapshot.palette !== null && coverImage.status === Image.Ready
++    readonly property url cover: root.ready ? coverImage.source : ""
++    readonly property color primary: root.ready ? snapshot.palette[0] : "transparent"
++    readonly property color secondary: root.ready ? snapshot.palette[1] : "transparent"
++
++    QtObject {
++        id: snapshot
++
++        readonly property bool locked: GlobalStates.screenLocked
++        readonly property string runtime: Quickshell.env("XDG_RUNTIME_DIR") ?? ""
++        readonly property string directory: runtime.startsWith("/") ? runtime + "/penumbra" : ""
++        readonly property string coverUrl: "file://" + directory.split("/").map(encodeURIComponent).join("/") + "/cover.png"
++
++        property int lockGeneration: 0
++        property bool ownerPresent: false
++        property string stateRevision: ""
++        property var palette: null
++        property string coverRevision: ""
++        property string pngRevision: ""
++
++        onLockedChanged: {
++            if (locked)
++                return;
++
++            lockGeneration++;
++            probe.running = false;
++            ownerPresent = false;
++            stateRevision = "";
++            palette = null;
++            coverRevision = "";
++            pngRevision = "";
++        }
++
++        function parsePalette(text: string): var {
++            let state;
++            try {
++                state = JSON.parse(text);
++            } catch (_) {
++                return null;
++            }
++
++            const track = state?.track;
++            const colors = state?.palette;
++            const hex = /^#[0-9a-f]{6}$/i;
++            if (!track || typeof track.title !== "string" || !Array.isArray(colors) || colors.length !== 2
++                || colors.some(color => typeof color !== "string" || !hex.test(color)))
++                return null;
++            return colors;
++        }
++
++        function applyProbe(text: string): void {
++            // The header carries revisions and the PNG signature result. Only a changed state has a body.
++            const header = /^([^\n]*)\n([^\n]*)\n([01])\n/.exec(text);
++            if (!header) {
++                ownerPresent = false;
++                return;
++            }
++
++            const [, state, art, isPng] = header;
++            if (stateRevision !== state) {
++                stateRevision = state;
++                palette = state ? parsePalette(text.slice(header[0].length)) : null;
++            }
++            if (coverRevision !== art) {
++                coverRevision = art;
++                pngRevision = isPng === "1" ? art : "";
++            }
++            ownerPresent = true;
++        }
++    }
++
++    Timer {
++        interval: 1000
++        repeat: true
++        triggeredOnStart: true
++        running: snapshot.locked && snapshot.directory !== ""
++        onTriggered: {
++            if (probe.running)
++                return;
++            probe.lockGeneration = snapshot.lockGeneration;
++            probe.running = true;
++        }
++    }
++
++    Process {
++        id: probe
++        property int lockGeneration: -1
++
++        // Ask the bus itself about ownership, without contacting or activating Penumbra.
++        // Inodes and nanosecond timestamps distinguish atomic replacements at the same path.
++        environment: ({ LC_ALL: "C" })
++        command: ["timeout", "-k", "0.2s", "0.8s", "sh", "-c", `
++            [ -d "$1" ] || exit 1
++            busctl --user --auto-start=no call org.freedesktop.DBus /org/freedesktop/DBus \
++                org.freedesktop.DBus GetNameOwner s dev.upayan.Penumbra >/dev/null 2>&1 || exit 1
++
++            revision() {
++                [ -f "$1" ] && [ ! -L "$1" ] && stat -c '%d:%i:%s:%y:%z' -- "$1" 2>/dev/null
++            }
++            state=$(revision "$1/state.json")
++            art=$(revision "$1/cover.png")
++            png=0
++            if [ -n "$art" ] && [ "$art" != "$3" ] &&
++                [ "$(od -An -tx1 -N8 -- "$1/cover.png" 2>/dev/null)" = ' 89 50 4e 47 0d 0a 1a 0a' ]; then
++                png=1
++            fi
++            printf '%s\\n' "$state" "$art" "$png"
++            if [ -n "$state" ] && [ "$state" != "$2" ]; then
++                cat -- "$1/state.json"
++            fi
++        `, "penumbra-lock-theme", snapshot.directory, snapshot.stateRevision, snapshot.coverRevision]
++
++        stdout: StdioCollector { id: probeOutput }
++        onExited: (code, status) => {
++            if (!snapshot.locked || snapshot.lockGeneration !== probe.lockGeneration)
++                return;
++            snapshot.applyProbe(code === 0 && status === 0 ? probeOutput.text : "");
++        }
++    }
++
++    Image {
++        id: coverImage
++        visible: false
++        asynchronous: true
++        source: snapshot.locked && snapshot.pngRevision !== ""
++            ? snapshot.coverUrl + "?revision=" + encodeURIComponent(snapshot.pngRevision) : ""
++    }
++}
 diff --git a/services/WorldClock.qml b/services/WorldClock.qml
 new file mode 100644
-index 00000000..2ce32066
+index 0000000..2ce3206
 --- /dev/null
 +++ b/services/WorldClock.qml
 @@ -0,0 +1,246 @@
@@ -7714,7 +7919,7 @@ index 00000000..2ce32066
 +    }))
 +}
 diff --git a/settings.qml b/settings.qml
-index 65c64c16..db1f40bb 100644
+index 65c64c1..db1f40b 100644
 --- a/settings.qml
 +++ b/settings.qml
 @@ -15,6 +15,7 @@ import qs.services
@@ -7764,7 +7969,7 @@ index 65c64c16..db1f40bb 100644
                              }
                          }
 diff --git a/shell.qml b/shell.qml
-index 13cf7af4..0cd1a98a 100644
+index 13cf7af..0cd1a98 100644
 --- a/shell.qml
 +++ b/shell.qml
 @@ -30,6 +30,7 @@ ShellRoot {
@@ -7775,149 +7980,3 @@ index 13cf7af4..0cd1a98a 100644
      }
  
  
-diff --git a/services/PenumbraLockTheme.qml b/services/PenumbraLockTheme.qml
-new file mode 100644
-index 0000000..2bfc726
---- /dev/null
-+++ b/services/PenumbraLockTheme.qml
-@@ -0,0 +1,140 @@
-+pragma Singleton
-+pragma ComponentBehavior: Bound
-+
-+import QtQuick
-+import Quickshell
-+import Quickshell.Io
-+import qs
-+
-+Singleton {
-+    id: root
-+
-+    readonly property bool ready: snapshot.locked && snapshot.ownerPresent
-+        && snapshot.palette !== null && coverImage.status === Image.Ready
-+    readonly property url cover: root.ready ? coverImage.source : ""
-+    readonly property color primary: root.ready ? snapshot.palette[0] : "transparent"
-+    readonly property color secondary: root.ready ? snapshot.palette[1] : "transparent"
-+
-+    QtObject {
-+        id: snapshot
-+
-+        readonly property bool locked: GlobalStates.screenLocked
-+        readonly property string runtime: Quickshell.env("XDG_RUNTIME_DIR") ?? ""
-+        readonly property string directory: runtime.startsWith("/") ? runtime + "/penumbra" : ""
-+        readonly property string coverUrl: "file://" + directory.split("/").map(encodeURIComponent).join("/") + "/cover.png"
-+
-+        property int lockGeneration: 0
-+        property bool ownerPresent: false
-+        property string stateRevision: ""
-+        property var palette: null
-+        property string coverRevision: ""
-+        property string pngRevision: ""
-+
-+        onLockedChanged: {
-+            if (locked)
-+                return;
-+
-+            lockGeneration++;
-+            probe.running = false;
-+            ownerPresent = false;
-+            stateRevision = "";
-+            palette = null;
-+            coverRevision = "";
-+            pngRevision = "";
-+        }
-+
-+        function parsePalette(text: string): var {
-+            let state;
-+            try {
-+                state = JSON.parse(text);
-+            } catch (_) {
-+                return null;
-+            }
-+
-+            const track = state?.track;
-+            const colors = state?.palette;
-+            const hex = /^#[0-9a-f]{6}$/i;
-+            if (!track || typeof track.title !== "string" || !Array.isArray(colors) || colors.length !== 2
-+                || colors.some(color => typeof color !== "string" || !hex.test(color)))
-+                return null;
-+            return colors;
-+        }
-+
-+        function applyProbe(text: string): void {
-+            // The header carries revisions and the PNG signature result. Only a changed state has a body.
-+            const header = /^([^\n]*)\n([^\n]*)\n([01])\n/.exec(text);
-+            if (!header) {
-+                ownerPresent = false;
-+                return;
-+            }
-+
-+            const [, state, art, isPng] = header;
-+            if (stateRevision !== state) {
-+                stateRevision = state;
-+                palette = state ? parsePalette(text.slice(header[0].length)) : null;
-+            }
-+            if (coverRevision !== art) {
-+                coverRevision = art;
-+                pngRevision = isPng === "1" ? art : "";
-+            }
-+            ownerPresent = true;
-+        }
-+    }
-+
-+    Timer {
-+        interval: 1000
-+        repeat: true
-+        triggeredOnStart: true
-+        running: snapshot.locked && snapshot.directory !== ""
-+        onTriggered: {
-+            if (probe.running)
-+                return;
-+            probe.lockGeneration = snapshot.lockGeneration;
-+            probe.running = true;
-+        }
-+    }
-+
-+    Process {
-+        id: probe
-+        property int lockGeneration: -1
-+
-+        // Ask the bus itself about ownership, without contacting or activating Penumbra.
-+        // Inodes and nanosecond timestamps distinguish atomic replacements at the same path.
-+        environment: ({ LC_ALL: "C" })
-+        command: ["timeout", "-k", "0.2s", "0.8s", "sh", "-c", `
-+            [ -d "$1" ] || exit 1
-+            busctl --user --auto-start=no call org.freedesktop.DBus /org/freedesktop/DBus \
-+                org.freedesktop.DBus GetNameOwner s dev.upayan.Penumbra >/dev/null 2>&1 || exit 1
-+
-+            revision() {
-+                [ -f "$1" ] && [ ! -L "$1" ] && stat -c '%d:%i:%s:%y:%z' -- "$1" 2>/dev/null
-+            }
-+            state=$(revision "$1/state.json")
-+            art=$(revision "$1/cover.png")
-+            png=0
-+            if [ -n "$art" ] && [ "$art" != "$3" ] &&
-+                [ "$(od -An -tx1 -N8 -- "$1/cover.png" 2>/dev/null)" = ' 89 50 4e 47 0d 0a 1a 0a' ]; then
-+                png=1
-+            fi
-+            printf '%s\\n' "$state" "$art" "$png"
-+            if [ -n "$state" ] && [ "$state" != "$2" ]; then
-+                cat -- "$1/state.json"
-+            fi
-+        `, "penumbra-lock-theme", snapshot.directory, snapshot.stateRevision, snapshot.coverRevision]
-+
-+        stdout: StdioCollector { id: probeOutput }
-+        onExited: (code, status) => {
-+            if (!snapshot.locked || snapshot.lockGeneration !== probe.lockGeneration)
-+                return;
-+            snapshot.applyProbe(code === 0 && status === 0 ? probeOutput.text : "");
-+        }
-+    }
-+
-+    Image {
-+        id: coverImage
-+        visible: false
-+        asynchronous: true
-+        source: snapshot.locked && snapshot.pngRevision !== ""
-+            ? snapshot.coverUrl + "?revision=" + encodeURIComponent(snapshot.pngRevision) : ""
-+    }
-+}
