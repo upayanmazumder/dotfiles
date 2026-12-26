@@ -39,6 +39,12 @@ MouseArea {
             forceFieldFocus();
         }
     }
+    // The lock surface is transparent and shows the wallpaper layer below. Cover it with black.
+    Rectangle {
+        z: -2
+        anchors.fill: parent
+        color: "black"
+    }
     // The session lock hides the Penumbra overlay. Draw its edge glow on the black lock surface.
     Item {
         id: penumbraGlow
