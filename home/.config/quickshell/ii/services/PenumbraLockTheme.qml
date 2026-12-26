@@ -6,14 +6,16 @@ import Quickshell
 import Quickshell.Io
 import qs
 
+// Reads Penumbra's exported state while the session is locked.
 Singleton {
     id: root
 
-    readonly property bool ready: snapshot.locked && snapshot.ownerPresent
-        && snapshot.palette !== null && coverImage.status === Image.Ready
-    readonly property url cover: root.ready ? coverImage.source : ""
+    // The palette is valid while locked and the daemon owns its bus name.
+    readonly property bool ready: snapshot.locked && snapshot.ownerPresent && snapshot.palette !== null
     readonly property color primary: root.ready ? snapshot.palette[0] : "transparent"
     readonly property color secondary: root.ready ? snapshot.palette[1] : "transparent"
+    // The lock draws the edge glow when the desktop glow would show.
+    readonly property bool glow: root.ready && snapshot.enabled && snapshot.playing
 
     QtObject {
         id: snapshot
@@ -21,14 +23,13 @@ Singleton {
         readonly property bool locked: GlobalStates.screenLocked
         readonly property string runtime: Quickshell.env("XDG_RUNTIME_DIR") ?? ""
         readonly property string directory: runtime.startsWith("/") ? runtime + "/penumbra" : ""
-        readonly property string coverUrl: "file://" + directory.split("/").map(encodeURIComponent).join("/") + "/cover.png"
 
         property int lockGeneration: 0
         property bool ownerPresent: false
         property string stateRevision: ""
         property var palette: null
-        property string coverRevision: ""
-        property string pngRevision: ""
+        property bool enabled: false
+        property bool playing: false
 
         onLockedChanged: {
             if (locked)
@@ -39,43 +40,39 @@ Singleton {
             ownerPresent = false;
             stateRevision = "";
             palette = null;
-            coverRevision = "";
-            pngRevision = "";
+            enabled = false;
+            playing = false;
         }
 
-        function parsePalette(text: string): var {
+        function applyState(text: string): void {
             let state;
             try {
                 state = JSON.parse(text);
             } catch (_) {
-                return null;
+                state = null;
             }
 
-            const track = state?.track;
             const colors = state?.palette;
             const hex = /^#[0-9a-f]{6}$/i;
-            if (!track || typeof track.title !== "string" || !Array.isArray(colors) || colors.length !== 2
-                || colors.some(color => typeof color !== "string" || !hex.test(color)))
-                return null;
-            return colors;
+            const valid = Array.isArray(colors) && colors.length === 2
+                && colors.every(color => typeof color === "string" && hex.test(color));
+            palette = valid ? colors : null;
+            enabled = state?.enabled === true;
+            playing = state?.status === "Playing";
         }
 
         function applyProbe(text: string): void {
-            // The header carries revisions and the PNG signature result. Only a changed state has a body.
-            const header = /^([^\n]*)\n([^\n]*)\n([01])\n/.exec(text);
+            // The first line is the state revision. Only a changed state has a body.
+            const header = /^([^\n]*)\n/.exec(text);
             if (!header) {
                 ownerPresent = false;
                 return;
             }
 
-            const [, state, art, isPng] = header;
+            const state = header[1];
             if (stateRevision !== state) {
                 stateRevision = state;
-                palette = state ? parsePalette(text.slice(header[0].length)) : null;
-            }
-            if (coverRevision !== art) {
-                coverRevision = art;
-                pngRevision = isPng === "1" ? art : "";
+                applyState(state ? text.slice(header[0].length) : "");
             }
             ownerPresent = true;
         }
@@ -106,21 +103,16 @@ Singleton {
             busctl --user --auto-start=no call org.freedesktop.DBus /org/freedesktop/DBus \
                 org.freedesktop.DBus GetNameOwner s dev.upayan.Penumbra >/dev/null 2>&1 || exit 1
 
-            revision() {
-                [ -f "$1" ] && [ ! -L "$1" ] && stat -c '%d:%i:%s:%y:%z' -- "$1" 2>/dev/null
-            }
-            state=$(revision "$1/state.json")
-            art=$(revision "$1/cover.png")
-            png=0
-            if [ -n "$art" ] && [ "$art" != "$3" ] &&
-                [ "$(od -An -tx1 -N8 -- "$1/cover.png" 2>/dev/null)" = ' 89 50 4e 47 0d 0a 1a 0a' ]; then
-                png=1
+            file="$1/state.json"
+            state=""
+            if [ -f "$file" ] && [ ! -L "$file" ]; then
+                state=$(stat -c '%d:%i:%s:%y:%z' -- "$file" 2>/dev/null)
             fi
-            printf '%s\\n' "$state" "$art" "$png"
+            printf '%s\\n' "$state"
             if [ -n "$state" ] && [ "$state" != "$2" ]; then
-                cat -- "$1/state.json"
+                cat -- "$file"
             fi
-        `, "penumbra-lock-theme", snapshot.directory, snapshot.stateRevision, snapshot.coverRevision]
+        `, "penumbra-lock-theme", snapshot.directory, snapshot.stateRevision]
 
         stdout: StdioCollector { id: probeOutput }
         onExited: (code, status) => {
@@ -128,13 +120,5 @@ Singleton {
                 return;
             snapshot.applyProbe(code === 0 && status === 0 ? probeOutput.text : "");
         }
-    }
-
-    Image {
-        id: coverImage
-        visible: false
-        asynchronous: true
-        source: snapshot.locked && snapshot.pngRevision !== ""
-            ? snapshot.coverUrl + "?revision=" + encodeURIComponent(snapshot.pngRevision) : ""
     }
 }

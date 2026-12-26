@@ -88,8 +88,9 @@ Each collector compares its response with the previous response before parsing J
 This prevents repeated workspace, monitor, and wallpaper calculations when the data does not change.
 The initial refresh remains immediate. Existing widgets and visual effects remain enabled.
 
-While locked, Quickshell uses Penumbra's cover art and palette when the daemon owns its session bus name.
-Quickshell keeps its usual wallpaper and colors when the daemon stops or the cover is unavailable.
+The lock screen stays black. Its edge glow uses Penumbra's palette while playback is active and the glow is enabled.
+Win+Alt+; toggles the glow on the desktop and lock screen. Win+; keeps its existing split-ratio binding.
+The lock glow fades away when playback pauses, the glow is disabled, or the daemon stops.
 The integration does not change Win+L, hypridle, or authentication.
 
 Do not leave the desktop shell under an assistant's process supervisor.

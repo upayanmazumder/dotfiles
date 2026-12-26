@@ -39,28 +39,84 @@ MouseArea {
             forceFieldFocus();
         }
     }
-    // The session lock hides the background layer. Fill the lock surface with the cover.
+    // The session lock hides the Penumbra overlay. Draw its edge glow on the black lock surface.
     Item {
-        id: penumbraBackdrop
+        id: penumbraGlow
+        readonly property real rim: 3
+        readonly property real spread: 24
+        readonly property real cornerRadius: 8
+
         z: -1
         anchors.fill: parent
-        visible: PenumbraLockTheme.ready && penumbraCover.status === Image.Ready
-        clip: true
+        visible: opacity > 0
+        opacity: PenumbraLockTheme.glow ? 1 : 0
+        Behavior on opacity {
+            NumberAnimation { duration: 600; easing.type: Easing.OutCubic }
+        }
 
-        Image {
-            id: penumbraCover
-            anchors.centerIn: parent
-            width: parent.width * Config.options.background.parallax.workspaceZoom
-            height: parent.height * Config.options.background.parallax.workspaceZoom
-            source: PenumbraLockTheme.cover
-            fillMode: Image.PreserveAspectCrop
-            asynchronous: true
+        ConicalGradient {
+            id: penumbraColors
+            anchors.fill: parent
+            visible: false
+            gradient: Gradient {
+                GradientStop { position: 0.0; color: PenumbraLockTheme.primary }
+                GradientStop { position: 0.5; color: PenumbraLockTheme.secondary }
+                GradientStop { position: 1.0; color: PenumbraLockTheme.primary }
+            }
+            NumberAnimation on angle {
+                from: 0
+                to: 360
+                duration: 20000
+                loops: Animation.Infinite
+                running: penumbraGlow.visible
+            }
         }
 
         Rectangle {
+            id: penumbraRim
             anchors.fill: parent
-            color: ColorUtils.mix("#101016", PenumbraLockTheme.secondary, 0.84)
-            opacity: 0.36
+            visible: false
+            color: "transparent"
+            radius: penumbraGlow.cornerRadius
+            border.width: penumbraGlow.rim
+            border.color: "white"
+        }
+
+        Rectangle {
+            id: penumbraHazeShape
+            anchors.fill: parent
+            visible: false
+            color: "transparent"
+            radius: penumbraGlow.cornerRadius
+            border.width: penumbraGlow.rim * 2
+            border.color: "white"
+        }
+
+        FastBlur {
+            id: penumbraHaze
+            anchors.fill: parent
+            visible: false
+            source: penumbraHazeShape
+            radius: penumbraGlow.spread
+        }
+
+        OpacityMask {
+            anchors.fill: parent
+            source: penumbraColors
+            maskSource: penumbraHaze
+            opacity: 0.35
+            SequentialAnimation on opacity {
+                loops: Animation.Infinite
+                running: penumbraGlow.visible
+                NumberAnimation { to: 0.6; duration: 1800; easing.type: Easing.InOutSine }
+                NumberAnimation { to: 0.35; duration: 1800; easing.type: Easing.InOutSine }
+            }
+        }
+
+        OpacityMask {
+            anchors.fill: parent
+            source: penumbraColors
+            maskSource: penumbraRim
         }
     }
 

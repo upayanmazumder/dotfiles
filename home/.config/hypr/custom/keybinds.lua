@@ -146,3 +146,10 @@ hl.on("input.keyboard.key", function(keycode, _, state)
         hl.dispatch(hl.dsp.global("quickshell:searchToggleReleaseInterrupt"))
     end
 end)
+end)
+
+-- ── Penumbra edge glow ───────────────────────────────────────────────────
+-- SUPER + Semicolon is the framework's split-ratio bind, so the toggle uses
+-- SUPER + ALT + Semicolon, which is free. `locked` lets it work on the lock screen.
+hl.bind("SUPER + ALT + Semicolon", hl.dsp.exec_cmd("penumbra toggle"),
+    { locked = true, description = "Penumbra: Toggle the edge glow" })

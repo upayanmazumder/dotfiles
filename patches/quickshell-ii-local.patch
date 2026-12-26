@@ -2169,7 +2169,7 @@ index 0000000..3ffb8fa
 +    }
 +}
 diff --git a/modules/ii/background/Background.qml b/modules/ii/background/Background.qml
-index 7841fe1..921bccf 100644
+index 7841fe1..9501336 100644
 --- a/modules/ii/background/Background.qml
 +++ b/modules/ii/background/Background.qml
 @@ -14,9 +14,6 @@ import Quickshell.Io
@@ -2191,35 +2191,7 @@ index 7841fe1..921bccf 100644
          anchors {
              top: true
              bottom: true
-@@ -224,6 +223,27 @@ Variants {
-                 }
-             }
- 
-+            Item {
-+                id: lockArtBackdrop
-+                anchors.fill: parent
-+                visible: PenumbraLockTheme.ready && !bgRoot.wallpaperSafetyTriggered
-+                    && lockArt.status === Image.Ready
-+
-+                Image {
-+                    id: lockArt
-+                    anchors.fill: parent
-+                    source: bgRoot.wallpaperSafetyTriggered ? "" : PenumbraLockTheme.cover
-+                    fillMode: Image.PreserveAspectCrop
-+                    asynchronous: true
-+                }
-+
-+                Rectangle {
-+                    anchors.fill: parent
-+                    color: CF.ColorUtils.mix("#101016", PenumbraLockTheme.secondary, 0.84)
-+                    opacity: 0.48
-+                }
-+            }
-+
-             WidgetCanvas {
-                 id: widgetCanvas
-                 width: parent.width
-@@ -254,27 +274,10 @@ Variants {
+@@ -254,27 +253,10 @@ Variants {
                      }
                  }
  
@@ -2246,7 +2218,7 @@ index 7841fe1..921bccf 100644
 -                    }
 +                WidgetsLoader {
 +                    screen: bgRoot.screen
-+                    wallpaperItem: lockArtBackdrop.visible ? lockArtBackdrop : wallpaper
++                    wallpaperItem: wallpaper
 +                    wallpaperSafetyTriggered: bgRoot.wallpaperSafetyTriggered
                  }
              }
@@ -4570,7 +4542,7 @@ index 34b2c57..f6be16e 100644
              x: root.vertical ? null : indicatorPosition
              y: root.vertical ? indicatorPosition : null
 diff --git a/modules/ii/lock/LockSurface.qml b/modules/ii/lock/LockSurface.qml
-index 4eb709c..382a538 100644
+index 4eb709c..6264e69 100644
 --- a/modules/ii/lock/LockSurface.qml
 +++ b/modules/ii/lock/LockSurface.qml
 @@ -11,6 +11,8 @@ import qs.modules.common.panels.lock
@@ -4597,39 +4569,95 @@ index 4eb709c..382a538 100644
      // Force focus on entry
      function forceFieldFocus() {
          passwordBox.forceActiveFocus();
-@@ -29,6 +39,31 @@ MouseArea {
+@@ -29,6 +39,87 @@ MouseArea {
              forceFieldFocus();
          }
      }
-+    // The session lock hides the background layer. Fill the lock surface with the cover.
++    // The session lock hides the Penumbra overlay. Draw its edge glow on the black lock surface.
 +    Item {
-+        id: penumbraBackdrop
++        id: penumbraGlow
++        readonly property real rim: 3
++        readonly property real spread: 24
++        readonly property real cornerRadius: 8
++
 +        z: -1
 +        anchors.fill: parent
-+        visible: PenumbraLockTheme.ready && penumbraCover.status === Image.Ready
-+        clip: true
++        visible: opacity > 0
++        opacity: PenumbraLockTheme.glow ? 1 : 0
++        Behavior on opacity {
++            NumberAnimation { duration: 600; easing.type: Easing.OutCubic }
++        }
 +
-+        Image {
-+            id: penumbraCover
-+            anchors.centerIn: parent
-+            width: parent.width * Config.options.background.parallax.workspaceZoom
-+            height: parent.height * Config.options.background.parallax.workspaceZoom
-+            source: PenumbraLockTheme.cover
-+            fillMode: Image.PreserveAspectCrop
-+            asynchronous: true
++        ConicalGradient {
++            id: penumbraColors
++            anchors.fill: parent
++            visible: false
++            gradient: Gradient {
++                GradientStop { position: 0.0; color: PenumbraLockTheme.primary }
++                GradientStop { position: 0.5; color: PenumbraLockTheme.secondary }
++                GradientStop { position: 1.0; color: PenumbraLockTheme.primary }
++            }
++            NumberAnimation on angle {
++                from: 0
++                to: 360
++                duration: 20000
++                loops: Animation.Infinite
++                running: penumbraGlow.visible
++            }
 +        }
 +
 +        Rectangle {
++            id: penumbraRim
 +            anchors.fill: parent
-+            color: ColorUtils.mix("#101016", PenumbraLockTheme.secondary, 0.84)
-+            opacity: 0.36
++            visible: false
++            color: "transparent"
++            radius: penumbraGlow.cornerRadius
++            border.width: penumbraGlow.rim
++            border.color: "white"
++        }
++
++        Rectangle {
++            id: penumbraHazeShape
++            anchors.fill: parent
++            visible: false
++            color: "transparent"
++            radius: penumbraGlow.cornerRadius
++            border.width: penumbraGlow.rim * 2
++            border.color: "white"
++        }
++
++        FastBlur {
++            id: penumbraHaze
++            anchors.fill: parent
++            visible: false
++            source: penumbraHazeShape
++            radius: penumbraGlow.spread
++        }
++
++        OpacityMask {
++            anchors.fill: parent
++            source: penumbraColors
++            maskSource: penumbraHaze
++            opacity: 0.35
++            SequentialAnimation on opacity {
++                loops: Animation.Infinite
++                running: penumbraGlow.visible
++                NumberAnimation { to: 0.6; duration: 1800; easing.type: Easing.InOutSine }
++                NumberAnimation { to: 0.35; duration: 1800; easing.type: Easing.InOutSine }
++            }
++        }
++
++        OpacityMask {
++            anchors.fill: parent
++            source: penumbraColors
++            maskSource: penumbraRim
 +        }
 +    }
 +
      hoverEnabled: true
      acceptedButtons: Qt.LeftButton
      onPressed: mouse => {
-@@ -96,6 +131,47 @@ MouseArea {
+@@ -96,6 +187,47 @@ MouseArea {
      //     }
      // }
  
@@ -4677,7 +4705,7 @@ index 4eb709c..382a538 100644
      // Main toolbar: password box
      Toolbar {
          id: mainIsland
-@@ -136,8 +212,10 @@ MouseArea {
+@@ -136,8 +268,10 @@ MouseArea {
              // Style
              clip: true
              font.pixelSize: Appearance.font.pixelSize.small
@@ -4690,7 +4718,7 @@ index 4eb709c..382a538 100644
  
              // Password
              enabled: !root.context.unlockInProgress
-@@ -196,6 +274,8 @@ MouseArea {
+@@ -196,6 +330,8 @@ MouseArea {
                      selectionStart: passwordBox.selectionStart
                      selectionEnd: passwordBox.selectionEnd
                      cursorPosition: passwordBox.cursorPosition
@@ -4699,7 +4727,7 @@ index 4eb709c..382a538 100644
                  }
              }
          }
-@@ -205,7 +285,10 @@ MouseArea {
+@@ -205,7 +341,10 @@ MouseArea {
              implicitWidth: height
              toggled: true
              enabled: !root.context.unlockInProgress
@@ -4711,7 +4739,7 @@ index 4eb709c..382a538 100644
  
              onClicked: root.context.tryUnlock()
  
-@@ -223,7 +306,8 @@ MouseArea {
+@@ -223,7 +362,8 @@ MouseArea {
                          return "restart_alt";
                      }
                  }
@@ -7522,10 +7550,10 @@ index 7faed22..0ce855f 100644
  	// Original stuff from fox below
 diff --git a/services/PenumbraLockTheme.qml b/services/PenumbraLockTheme.qml
 new file mode 100644
-index 0000000..2bfc726
+index 0000000..23552bf
 --- /dev/null
 +++ b/services/PenumbraLockTheme.qml
-@@ -0,0 +1,140 @@
+@@ -0,0 +1,124 @@
 +pragma Singleton
 +pragma ComponentBehavior: Bound
 +
@@ -7534,14 +7562,16 @@ index 0000000..2bfc726
 +import Quickshell.Io
 +import qs
 +
++// Reads Penumbra's exported state while the session is locked.
 +Singleton {
 +    id: root
 +
-+    readonly property bool ready: snapshot.locked && snapshot.ownerPresent
-+        && snapshot.palette !== null && coverImage.status === Image.Ready
-+    readonly property url cover: root.ready ? coverImage.source : ""
++    // The palette is valid while locked and the daemon owns its bus name.
++    readonly property bool ready: snapshot.locked && snapshot.ownerPresent && snapshot.palette !== null
 +    readonly property color primary: root.ready ? snapshot.palette[0] : "transparent"
 +    readonly property color secondary: root.ready ? snapshot.palette[1] : "transparent"
++    // The lock draws the edge glow when the desktop glow would show.
++    readonly property bool glow: root.ready && snapshot.enabled && snapshot.playing
 +
 +    QtObject {
 +        id: snapshot
@@ -7549,14 +7579,13 @@ index 0000000..2bfc726
 +        readonly property bool locked: GlobalStates.screenLocked
 +        readonly property string runtime: Quickshell.env("XDG_RUNTIME_DIR") ?? ""
 +        readonly property string directory: runtime.startsWith("/") ? runtime + "/penumbra" : ""
-+        readonly property string coverUrl: "file://" + directory.split("/").map(encodeURIComponent).join("/") + "/cover.png"
 +
 +        property int lockGeneration: 0
 +        property bool ownerPresent: false
 +        property string stateRevision: ""
 +        property var palette: null
-+        property string coverRevision: ""
-+        property string pngRevision: ""
++        property bool enabled: false
++        property bool playing: false
 +
 +        onLockedChanged: {
 +            if (locked)
@@ -7567,43 +7596,39 @@ index 0000000..2bfc726
 +            ownerPresent = false;
 +            stateRevision = "";
 +            palette = null;
-+            coverRevision = "";
-+            pngRevision = "";
++            enabled = false;
++            playing = false;
 +        }
 +
-+        function parsePalette(text: string): var {
++        function applyState(text: string): void {
 +            let state;
 +            try {
 +                state = JSON.parse(text);
 +            } catch (_) {
-+                return null;
++                state = null;
 +            }
 +
-+            const track = state?.track;
 +            const colors = state?.palette;
 +            const hex = /^#[0-9a-f]{6}$/i;
-+            if (!track || typeof track.title !== "string" || !Array.isArray(colors) || colors.length !== 2
-+                || colors.some(color => typeof color !== "string" || !hex.test(color)))
-+                return null;
-+            return colors;
++            const valid = Array.isArray(colors) && colors.length === 2
++                && colors.every(color => typeof color === "string" && hex.test(color));
++            palette = valid ? colors : null;
++            enabled = state?.enabled === true;
++            playing = state?.status === "Playing";
 +        }
 +
 +        function applyProbe(text: string): void {
-+            // The header carries revisions and the PNG signature result. Only a changed state has a body.
-+            const header = /^([^\n]*)\n([^\n]*)\n([01])\n/.exec(text);
++            // The first line is the state revision. Only a changed state has a body.
++            const header = /^([^\n]*)\n/.exec(text);
 +            if (!header) {
 +                ownerPresent = false;
 +                return;
 +            }
 +
-+            const [, state, art, isPng] = header;
++            const state = header[1];
 +            if (stateRevision !== state) {
 +                stateRevision = state;
-+                palette = state ? parsePalette(text.slice(header[0].length)) : null;
-+            }
-+            if (coverRevision !== art) {
-+                coverRevision = art;
-+                pngRevision = isPng === "1" ? art : "";
++                applyState(state ? text.slice(header[0].length) : "");
 +            }
 +            ownerPresent = true;
 +        }
@@ -7634,21 +7659,16 @@ index 0000000..2bfc726
 +            busctl --user --auto-start=no call org.freedesktop.DBus /org/freedesktop/DBus \
 +                org.freedesktop.DBus GetNameOwner s dev.upayan.Penumbra >/dev/null 2>&1 || exit 1
 +
-+            revision() {
-+                [ -f "$1" ] && [ ! -L "$1" ] && stat -c '%d:%i:%s:%y:%z' -- "$1" 2>/dev/null
-+            }
-+            state=$(revision "$1/state.json")
-+            art=$(revision "$1/cover.png")
-+            png=0
-+            if [ -n "$art" ] && [ "$art" != "$3" ] &&
-+                [ "$(od -An -tx1 -N8 -- "$1/cover.png" 2>/dev/null)" = ' 89 50 4e 47 0d 0a 1a 0a' ]; then
-+                png=1
++            file="$1/state.json"
++            state=""
++            if [ -f "$file" ] && [ ! -L "$file" ]; then
++                state=$(stat -c '%d:%i:%s:%y:%z' -- "$file" 2>/dev/null)
 +            fi
-+            printf '%s\\n' "$state" "$art" "$png"
++            printf '%s\\n' "$state"
 +            if [ -n "$state" ] && [ "$state" != "$2" ]; then
-+                cat -- "$1/state.json"
++                cat -- "$file"
 +            fi
-+        `, "penumbra-lock-theme", snapshot.directory, snapshot.stateRevision, snapshot.coverRevision]
++        `, "penumbra-lock-theme", snapshot.directory, snapshot.stateRevision]
 +
 +        stdout: StdioCollector { id: probeOutput }
 +        onExited: (code, status) => {
@@ -7656,14 +7676,6 @@ index 0000000..2bfc726
 +                return;
 +            snapshot.applyProbe(code === 0 && status === 0 ? probeOutput.text : "");
 +        }
-+    }
-+
-+    Image {
-+        id: coverImage
-+        visible: false
-+        asynchronous: true
-+        source: snapshot.locked && snapshot.pngRevision !== ""
-+            ? snapshot.coverUrl + "?revision=" + encodeURIComponent(snapshot.pngRevision) : ""
 +    }
 +}
 diff --git a/services/WorldClock.qml b/services/WorldClock.qml
