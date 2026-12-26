@@ -223,6 +223,13 @@ Variants {
                 }
             }
 
+            // While locked, hide the wallpaper behind black. The widgets stay visible.
+            Rectangle {
+                anchors.fill: parent
+                color: "black"
+                visible: GlobalStates.screenLocked
+            }
+
             WidgetCanvas {
                 id: widgetCanvas
                 width: parent.width

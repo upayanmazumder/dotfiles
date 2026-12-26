@@ -2169,7 +2169,7 @@ index 0000000..3ffb8fa
 +    }
 +}
 diff --git a/modules/ii/background/Background.qml b/modules/ii/background/Background.qml
-index 7841fe1..9501336 100644
+index 7841fe1..58da356 100644
 --- a/modules/ii/background/Background.qml
 +++ b/modules/ii/background/Background.qml
 @@ -14,9 +14,6 @@ import Quickshell.Io
@@ -2191,7 +2191,21 @@ index 7841fe1..9501336 100644
          anchors {
              top: true
              bottom: true
-@@ -254,27 +253,10 @@ Variants {
+@@ -224,6 +223,13 @@ Variants {
+                 }
+             }
+ 
++            // While locked, hide the wallpaper behind black. The widgets stay visible.
++            Rectangle {
++                anchors.fill: parent
++                color: "black"
++                visible: GlobalStates.screenLocked
++            }
++
+             WidgetCanvas {
+                 id: widgetCanvas
+                 width: parent.width
+@@ -254,27 +260,10 @@ Variants {
                      }
                  }
  
@@ -4542,7 +4556,7 @@ index 34b2c57..f6be16e 100644
              x: root.vertical ? null : indicatorPosition
              y: root.vertical ? indicatorPosition : null
 diff --git a/modules/ii/lock/LockSurface.qml b/modules/ii/lock/LockSurface.qml
-index 4eb709c..09c564d 100644
+index 4eb709c..6264e69 100644
 --- a/modules/ii/lock/LockSurface.qml
 +++ b/modules/ii/lock/LockSurface.qml
 @@ -11,6 +11,8 @@ import qs.modules.common.panels.lock
@@ -4569,16 +4583,10 @@ index 4eb709c..09c564d 100644
      // Force focus on entry
      function forceFieldFocus() {
          passwordBox.forceActiveFocus();
-@@ -29,6 +39,93 @@ MouseArea {
+@@ -29,6 +39,87 @@ MouseArea {
              forceFieldFocus();
          }
      }
-+    // The lock surface is transparent and shows the wallpaper layer below. Cover it with black.
-+    Rectangle {
-+        z: -2
-+        anchors.fill: parent
-+        color: "black"
-+    }
 +    // The session lock hides the Penumbra overlay. Draw its edge glow on the black lock surface.
 +    Item {
 +        id: penumbraGlow
@@ -4663,7 +4671,7 @@ index 4eb709c..09c564d 100644
      hoverEnabled: true
      acceptedButtons: Qt.LeftButton
      onPressed: mouse => {
-@@ -96,6 +193,47 @@ MouseArea {
+@@ -96,6 +187,47 @@ MouseArea {
      //     }
      // }
  
@@ -4711,7 +4719,7 @@ index 4eb709c..09c564d 100644
      // Main toolbar: password box
      Toolbar {
          id: mainIsland
-@@ -136,8 +274,10 @@ MouseArea {
+@@ -136,8 +268,10 @@ MouseArea {
              // Style
              clip: true
              font.pixelSize: Appearance.font.pixelSize.small
@@ -4724,7 +4732,7 @@ index 4eb709c..09c564d 100644
  
              // Password
              enabled: !root.context.unlockInProgress
-@@ -196,6 +336,8 @@ MouseArea {
+@@ -196,6 +330,8 @@ MouseArea {
                      selectionStart: passwordBox.selectionStart
                      selectionEnd: passwordBox.selectionEnd
                      cursorPosition: passwordBox.cursorPosition
@@ -4733,7 +4741,7 @@ index 4eb709c..09c564d 100644
                  }
              }
          }
-@@ -205,7 +347,10 @@ MouseArea {
+@@ -205,7 +341,10 @@ MouseArea {
              implicitWidth: height
              toggled: true
              enabled: !root.context.unlockInProgress
@@ -4745,7 +4753,7 @@ index 4eb709c..09c564d 100644
  
              onClicked: root.context.tryUnlock()
  
-@@ -223,7 +368,8 @@ MouseArea {
+@@ -223,7 +362,8 @@ MouseArea {
                          return "restart_alt";
                      }
                  }
