@@ -16,6 +16,8 @@ Singleton {
     readonly property color secondary: root.ready ? snapshot.palette[1] : "transparent"
     // The lock draws the edge glow when the desktop glow would show.
     readonly property bool glow: root.ready && snapshot.enabled && snapshot.playing
+    // Beat strength from the daemon, 0 to 1. It is 0 while the glow is hidden.
+    readonly property real beat: root.glow ? snapshot.beat : 0
 
     QtObject {
         id: snapshot
@@ -30,6 +32,7 @@ Singleton {
         property var palette: null
         property bool enabled: false
         property bool playing: false
+        property real beat: 0
 
         onLockedChanged: {
             if (locked)
@@ -42,6 +45,7 @@ Singleton {
             palette = null;
             enabled = false;
             playing = false;
+            beat = 0;
         }
 
         function applyState(text: string): void {
@@ -89,6 +93,35 @@ Singleton {
             probe.lockGeneration = snapshot.lockGeneration;
             probe.running = true;
         }
+    }
+
+    // The daemon sends beat signals at most 8 times per second.
+    Process {
+        id: beats
+        running: snapshot.locked && snapshot.ownerPresent
+        command: ["penumbra", "watch", "--json", "--beats"]
+        stdout: SplitParser {
+            onRead: line => {
+                let event;
+                try {
+                    event = JSON.parse(line);
+                } catch (_) {
+                    return;
+                }
+                if (event?.event === "beat" && typeof event.data === "number") {
+                    snapshot.beat = Math.max(0, Math.min(1, event.data));
+                    beatTimeout.restart();
+                }
+            }
+        }
+        onExited: snapshot.beat = 0
+    }
+
+    // Drop the beat to 0 when the signals stop, for example in silence.
+    Timer {
+        id: beatTimeout
+        interval: 400
+        onTriggered: snapshot.beat = 0
     }
 
     Process {

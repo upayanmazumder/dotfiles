@@ -45,6 +45,11 @@ MouseArea {
         readonly property real rim: 3
         readonly property real spread: 24
         readonly property real cornerRadius: 8
+        // Smooth the beat signal. The daemon sends it at most 8 times per second.
+        property real pulse: PenumbraLockTheme.beat
+        Behavior on pulse {
+            NumberAnimation { duration: 140; easing.type: Easing.OutQuad }
+        }
 
         z: -1
         anchors.fill: parent
@@ -88,7 +93,7 @@ MouseArea {
             visible: false
             color: "transparent"
             radius: penumbraGlow.cornerRadius
-            border.width: penumbraGlow.rim * 2
+            border.width: penumbraGlow.rim * (2 + 2 * penumbraGlow.pulse)
             border.color: "white"
         }
 
@@ -97,26 +102,21 @@ MouseArea {
             anchors.fill: parent
             visible: false
             source: penumbraHazeShape
-            radius: penumbraGlow.spread
+            radius: penumbraGlow.spread * (1 + 0.6 * penumbraGlow.pulse)
         }
 
         OpacityMask {
             anchors.fill: parent
             source: penumbraColors
             maskSource: penumbraHaze
-            opacity: 0.35
-            SequentialAnimation on opacity {
-                loops: Animation.Infinite
-                running: penumbraGlow.visible
-                NumberAnimation { to: 0.6; duration: 1800; easing.type: Easing.InOutSine }
-                NumberAnimation { to: 0.35; duration: 1800; easing.type: Easing.InOutSine }
-            }
+            opacity: Math.min(1, 0.35 + 0.65 * penumbraGlow.pulse)
         }
 
         OpacityMask {
             anchors.fill: parent
             source: penumbraColors
             maskSource: penumbraRim
+            opacity: 0.75 + 0.25 * penumbraGlow.pulse
         }
     }
 

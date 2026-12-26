@@ -4556,7 +4556,7 @@ index 34b2c57..f6be16e 100644
              x: root.vertical ? null : indicatorPosition
              y: root.vertical ? indicatorPosition : null
 diff --git a/modules/ii/lock/LockSurface.qml b/modules/ii/lock/LockSurface.qml
-index 4eb709c..6264e69 100644
+index 4eb709c..6e7509a 100644
 --- a/modules/ii/lock/LockSurface.qml
 +++ b/modules/ii/lock/LockSurface.qml
 @@ -11,6 +11,8 @@ import qs.modules.common.panels.lock
@@ -4593,6 +4593,11 @@ index 4eb709c..6264e69 100644
 +        readonly property real rim: 3
 +        readonly property real spread: 24
 +        readonly property real cornerRadius: 8
++        // Smooth the beat signal. The daemon sends it at most 8 times per second.
++        property real pulse: PenumbraLockTheme.beat
++        Behavior on pulse {
++            NumberAnimation { duration: 140; easing.type: Easing.OutQuad }
++        }
 +
 +        z: -1
 +        anchors.fill: parent
@@ -4636,7 +4641,7 @@ index 4eb709c..6264e69 100644
 +            visible: false
 +            color: "transparent"
 +            radius: penumbraGlow.cornerRadius
-+            border.width: penumbraGlow.rim * 2
++            border.width: penumbraGlow.rim * (2 + 2 * penumbraGlow.pulse)
 +            border.color: "white"
 +        }
 +
@@ -4645,26 +4650,21 @@ index 4eb709c..6264e69 100644
 +            anchors.fill: parent
 +            visible: false
 +            source: penumbraHazeShape
-+            radius: penumbraGlow.spread
++            radius: penumbraGlow.spread * (1 + 0.6 * penumbraGlow.pulse)
 +        }
 +
 +        OpacityMask {
 +            anchors.fill: parent
 +            source: penumbraColors
 +            maskSource: penumbraHaze
-+            opacity: 0.35
-+            SequentialAnimation on opacity {
-+                loops: Animation.Infinite
-+                running: penumbraGlow.visible
-+                NumberAnimation { to: 0.6; duration: 1800; easing.type: Easing.InOutSine }
-+                NumberAnimation { to: 0.35; duration: 1800; easing.type: Easing.InOutSine }
-+            }
++            opacity: Math.min(1, 0.35 + 0.65 * penumbraGlow.pulse)
 +        }
 +
 +        OpacityMask {
 +            anchors.fill: parent
 +            source: penumbraColors
 +            maskSource: penumbraRim
++            opacity: 0.75 + 0.25 * penumbraGlow.pulse
 +        }
 +    }
 +
@@ -7564,10 +7564,10 @@ index 7faed22..0ce855f 100644
  	// Original stuff from fox below
 diff --git a/services/PenumbraLockTheme.qml b/services/PenumbraLockTheme.qml
 new file mode 100644
-index 0000000..23552bf
+index 0000000..11a2b25
 --- /dev/null
 +++ b/services/PenumbraLockTheme.qml
-@@ -0,0 +1,124 @@
+@@ -0,0 +1,157 @@
 +pragma Singleton
 +pragma ComponentBehavior: Bound
 +
@@ -7586,6 +7586,8 @@ index 0000000..23552bf
 +    readonly property color secondary: root.ready ? snapshot.palette[1] : "transparent"
 +    // The lock draws the edge glow when the desktop glow would show.
 +    readonly property bool glow: root.ready && snapshot.enabled && snapshot.playing
++    // Beat strength from the daemon, 0 to 1. It is 0 while the glow is hidden.
++    readonly property real beat: root.glow ? snapshot.beat : 0
 +
 +    QtObject {
 +        id: snapshot
@@ -7600,6 +7602,7 @@ index 0000000..23552bf
 +        property var palette: null
 +        property bool enabled: false
 +        property bool playing: false
++        property real beat: 0
 +
 +        onLockedChanged: {
 +            if (locked)
@@ -7612,6 +7615,7 @@ index 0000000..23552bf
 +            palette = null;
 +            enabled = false;
 +            playing = false;
++            beat = 0;
 +        }
 +
 +        function applyState(text: string): void {
@@ -7659,6 +7663,35 @@ index 0000000..23552bf
 +            probe.lockGeneration = snapshot.lockGeneration;
 +            probe.running = true;
 +        }
++    }
++
++    // The daemon sends beat signals at most 8 times per second.
++    Process {
++        id: beats
++        running: snapshot.locked && snapshot.ownerPresent
++        command: ["penumbra", "watch", "--json", "--beats"]
++        stdout: SplitParser {
++            onRead: line => {
++                let event;
++                try {
++                    event = JSON.parse(line);
++                } catch (_) {
++                    return;
++                }
++                if (event?.event === "beat" && typeof event.data === "number") {
++                    snapshot.beat = Math.max(0, Math.min(1, event.data));
++                    beatTimeout.restart();
++                }
++            }
++        }
++        onExited: snapshot.beat = 0
++    }
++
++    // Drop the beat to 0 when the signals stop, for example in silence.
++    Timer {
++        id: beatTimeout
++        interval: 400
++        onTriggered: snapshot.beat = 0
 +    }
 +
 +    Process {
