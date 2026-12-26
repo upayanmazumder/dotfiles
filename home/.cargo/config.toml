@@ -1,0 +1,3 @@
+# Share compiled dependencies between checkouts, makepkg runs and other projects.
+[build]
+rustc-wrapper = "sccache"

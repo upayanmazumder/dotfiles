@@ -256,3 +256,4 @@ zed
 zip
 zoxide
 zsh
+sccache
