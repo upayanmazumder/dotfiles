@@ -2169,7 +2169,7 @@ index 0000000..3ffb8fa
 +    }
 +}
 diff --git a/modules/ii/background/Background.qml b/modules/ii/background/Background.qml
-index 7841fe1..58da356 100644
+index 7841fe1..744c81a 100644
 --- a/modules/ii/background/Background.qml
 +++ b/modules/ii/background/Background.qml
 @@ -14,9 +14,6 @@ import Quickshell.Io
@@ -2191,21 +2191,25 @@ index 7841fe1..58da356 100644
          anchors {
              top: true
              bottom: true
-@@ -224,6 +223,13 @@ Variants {
+@@ -224,6 +223,17 @@ Variants {
                  }
              }
  
-+            // While locked, hide the wallpaper behind black. The widgets stay visible.
++            // While locked, darken the wallpaper heavily. The widgets stay above it.
 +            Rectangle {
 +                anchors.fill: parent
 +                color: "black"
-+                visible: GlobalStates.screenLocked
++                opacity: GlobalStates.screenLocked ? 0.6 : 0
++                visible: opacity > 0
++                Behavior on opacity {
++                    NumberAnimation { duration: 400; easing.type: Easing.OutCubic }
++                }
 +            }
 +
              WidgetCanvas {
                  id: widgetCanvas
                  width: parent.width
-@@ -254,27 +260,10 @@ Variants {
+@@ -254,27 +264,10 @@ Variants {
                      }
                  }
  

@@ -223,11 +223,15 @@ Variants {
                 }
             }
 
-            // While locked, hide the wallpaper behind black. The widgets stay visible.
+            // While locked, darken the wallpaper heavily. The widgets stay above it.
             Rectangle {
                 anchors.fill: parent
                 color: "black"
-                visible: GlobalStates.screenLocked
+                opacity: GlobalStates.screenLocked ? 0.6 : 0
+                visible: opacity > 0
+                Behavior on opacity {
+                    NumberAnimation { duration: 400; easing.type: Easing.OutCubic }
+                }
             }
 
             WidgetCanvas {
