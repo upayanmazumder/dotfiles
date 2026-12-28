@@ -3,5 +3,5 @@
   "default-address-pools": [
     { "base": "172.30.0.0/16", "size": 24 }
   ],
-  "insecure-registries": ["syn:5000", "100.87.79.32:5000"]
+  "insecure-registries": ["syn:5000", "100.87.79.32:5000", "localhost:5050", "127.0.0.1:5050"]
 }

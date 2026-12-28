@@ -1,0 +1,29 @@
+# Local dev cluster on Sonder. Create: k3d cluster create --config ~/.config/k3d/sonder.yaml
+# Push images to localhost:5050/<name>:<tag>. Pods pull them as sonder-registry:5000/<name>:<tag>.
+# Ingress (Traefik) is on http://localhost:8080. Context name after rename: sonder.
+apiVersion: k3d.io/v1alpha5
+kind: Simple
+metadata:
+  name: sonder
+servers: 1
+agents: 0
+image: rancher/k3s:v1.34.4-k3s1
+kubeAPI:
+  hostIP: 127.0.0.1
+  hostPort: "6550"
+ports:
+  - port: 127.0.0.1:8080:80
+    nodeFilters:
+      - loadbalancer
+  - port: 127.0.0.1:8443:443
+    nodeFilters:
+      - loadbalancer
+registries:
+  create:
+    name: sonder-registry
+    host: 127.0.0.1
+    hostPort: "5050"
+options:
+  kubeconfig:
+    updateDefaultKubeconfig: true
+    switchCurrentContext: false

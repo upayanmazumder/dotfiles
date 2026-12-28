@@ -19,6 +19,7 @@ google-java-format
 hollywood
 howdy-bin
 html2markdown
+k3d-bin
 kind-bin
 libsoup
 linux-enable-ir-emitter

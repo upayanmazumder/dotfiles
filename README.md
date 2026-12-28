@@ -19,7 +19,9 @@ For persistent game presets and automatic glass rebuilds, follow [Gaming update 
 
 `campus-portal/` signs in to the open campus Wi-Fi portal and handles the nightly outage. Follow [Campus Wi-Fi sign-in](docs/campus-wifi.md) to install it and save the credentials.
 
-`/etc/docker/daemon.json` trusts the syn registry over the tailnet.
+`/etc/docker/daemon.json` trusts the syn registry over the tailnet. It also trusts the local k3d registry on `localhost:5050`.
+
+`home/.config/k3d/sonder.yaml` defines the local dev cluster. Create it with `k3d cluster create --config ~/.config/k3d/sonder.yaml`, then run `kubectl config rename-context k3d-sonder sonder`. Set `docker update --restart=no` on `k3d-sonder-server-0`, `k3d-sonder-serverlb` and `sonder-registry`, so the cluster does not start at boot. Start it with `k3d cluster start sonder` and stop it with `k3d cluster stop sonder`. The kubectl context `vps` is the remote k3s cluster.
 
 ## Editing
 
