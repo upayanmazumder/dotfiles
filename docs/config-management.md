@@ -88,7 +88,13 @@ Each collector compares its response with the previous response before parsing J
 This prevents repeated workspace, monitor, and wallpaper calculations when the data does not change.
 The initial refresh remains immediate. Existing widgets and visual effects remain enabled.
 
-The lock screen stays black. Its edge glow uses Penumbra's palette while playback is active and the glow is enabled.
+Penumbra starts at login through its packaged user service. Enable it once after you install the package:
+
+```sh
+systemctl --user enable --now penumbra.service
+```
+
+The lock screen shows the darkened wallpaper. Its edge glow uses Penumbra's palette while playback is active and the glow is enabled.
 Win+Alt+; toggles the glow on the desktop and lock screen. Win+; keeps its existing split-ratio binding.
 The lock glow fades away when playback pauses, the glow is disabled, or the daemon stops.
 The integration does not change Win+L, hypridle, or authentication.
