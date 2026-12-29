@@ -29,7 +29,7 @@ list = [] # connector names, for example "eDP-1". Must be non-empty when mode = 
 
 [players]
 prefer = ["spotify"] # globs on the bus name suffix, in priority order, for example "spotify"
-ignore = ["firefox*", "chromium*"] # globs, for example "firefox*"
+ignore = ["firefox*", "chromium*", "kdeconnect*"] # globs, for example "firefox*"
 
 [behavior]
 hide_on_fullscreen = true
