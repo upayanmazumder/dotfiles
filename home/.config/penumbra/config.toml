@@ -28,7 +28,7 @@ mode = "all" # all | list
 list = [] # connector names, for example "eDP-1". Must be non-empty when mode = "list"
 
 [players]
-prefer = [] # globs on the bus name suffix, in priority order, for example "spotify"
+prefer = ["spotify"] # globs on the bus name suffix, in priority order, for example "spotify"
 ignore = ["firefox*", "chromium*"] # globs, for example "firefox*"
 
 [behavior]

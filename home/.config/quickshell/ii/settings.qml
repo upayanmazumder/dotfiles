@@ -35,6 +35,11 @@ ApplicationWindow {
             component: "modules/settings/GlassConfig.qml"
         },
         {
+            name: Translation.tr("Penumbra"),
+            icon: "blur_on",
+            component: "modules/settings/PenumbraConfig.qml"
+        },
+        {
             name: Translation.tr("General"),
             icon: "browse",
             component: "modules/settings/GeneralConfig.qml"

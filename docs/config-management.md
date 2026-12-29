@@ -94,6 +94,8 @@ Penumbra starts at login through its packaged user service. Enable it once after
 systemctl --user enable --now penumbra.service
 ```
 
+Win+I opens the shell settings. The Penumbra page there edits `~/.config/penumbra/config.toml` through the daemon.
+
 The lock screen shows the darkened wallpaper. Its edge glow uses Penumbra's palette while playback is active and the glow is enabled.
 Win+Alt+; toggles the glow on the desktop and lock screen. Win+; keeps its existing split-ratio binding.
 The lock glow fades away when playback pauses, the glow is disabled, or the daemon stops.
