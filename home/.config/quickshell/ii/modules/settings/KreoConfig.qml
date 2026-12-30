@@ -11,7 +11,7 @@ ContentPage {
     id: root
     forceWidth: true
 
-    readonly property string control: Quickshell.env("HOME") + "/.local/bin/kreo-kb-hub-control"
+    readonly property string control: "kreo-hub"
     readonly property bool busy: changeSettings.running
     // True while the user has edited a control and not applied it yet.
     property bool dirty: false
@@ -35,7 +35,7 @@ ContentPage {
 
     Process {
         id: readSettings
-        command: [root.control, "get"]
+        command: [root.control, "get", "--json"]
         running: true
         stdout: StdioCollector {
             onStreamFinished: {
@@ -65,7 +65,7 @@ ContentPage {
             }
             root.dirty = false;
             readSettings.running = true;
-            root.mode = command[1] === "open" ? "native" : command[1];
+            root.mode = command[1] === "open" ? "native" : command[1] === "music" ? "audio" : command[1];
             root.status = root.mode === "native" ? Translation.tr("Opened Kreo KB Hub.") : Translation.tr("Applied and saved.");
         }
     }
@@ -172,7 +172,7 @@ ContentPage {
         Button {
             text: Translation.tr("Apply music effect")
             enabled: !root.busy
-            onClicked: root.run(["audio", "-1", String(gain.value), String(smoothness.value)])
+            onClicked: root.run(["music", "--gain", (gain.value / 10).toFixed(1), "--smoothness", String(smoothness.value)])
         }
     }
 

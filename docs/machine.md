@@ -68,24 +68,19 @@ The system default sink stays on hardware, with applications redirected through 
 The route file remains `~/.config/audio-output-switch/route`.
 The controller repairs one FL and one FR link under a lock, without duplicate signal paths.
 
-Kreo KB Hub audio sync follows the default playback device when the Hub runs under Wine.
-After installing the PipeWire rule, restart `pipewire-pulse.service` in the user session and reopen the Hub.
-Open **Win+i → Kreo** to apply a keyboard or music effect. Music effects also accept gain and smoothness settings.
+Sonder runs Kreo KB Hub through `kreo-hub-linux` from https://github.com/upayanmazumder/kreo-hub-linux.
+The package installs `kreo-hub.service`, the `kreo-hub` CLI, the `kreo-hub-settings` app, the udev rule and the PipeWire rule.
+The Wine prefix is `~/.local/share/kreo-hub-linux/prefix`. The saved settings are in `~/.local/state/kreo-hub-linux/settings.toml`.
+`kreo-hubd` shows its own tray icon and keeps the Hub window hidden. It starts the Hub again when the Hub's X button quits it.
+Open **Win+i → Kreo** to apply a keyboard effect or music lighting. The page runs the `kreo-hub` CLI.
+A keyboard effect takes about 3 s, because the Hub saves it to the keyboard.
+The keyboard plays the music effect stored in it. Change that effect with the mouse in the Hub. The Hub cannot store it any other way.
 Use the Hub editors for colors, per-key lighting, key assignments, profiles, macros, and device settings.
-Opening an editor stops automatic effect restoration. Apply an effect from **Win+i → Kreo** to resume it.
-The service polls the Hub every three seconds and saves what you change there.
-It follows the selected music effect, the selected keyboard effect, and the music switch.
-Turning the music switch off in the Hub sets the saved mode to Hub-managed, so the service does not turn it back on.
-The Hub does not expose its gain and smoothness sliders. Those two values stay as saved from **Win+i → Kreo**.
-The Kreo settings page refreshes every three seconds until you edit a control.
-The Hub starts in the tray through `kreo-kb-hub.service`. Its Close button keeps it in the tray.
-Startup waits for keyboard access, XWayland, and a playback output.
-If a saved music effect loses playback capture, the service restarts the Hub and restores the effect and tuning.
+Opening an editor sets the saved mode to Hub-managed. Apply an effect from **Win+i → Kreo** to resume automatic control.
+The service polls the Hub every three seconds and follows the effects and the music switch that you change there.
 The wireless Swarm sleeps after five minutes of inactivity.
-For a new installation, install Kreo KB Hub 2.0.0 in `~/.local/share/kreo-kb-hub/wine`.
-Enable `kreo-kb-hub.service` with the user service manager.
-The settings control requires `winegcc`. The Wine prefix and application files stay outside the repository.
-The packaged `plasma-xembedsniproxy.service` exposes the Wine tray icon to Quickshell.
+Run `kreo-hub doctor` to check the setup. Read the log with `journalctl --user -u kreo-hub`.
+For a new installation, build the package from `packaging/aur/kreo-hub-linux`, run `kreo-hub setup`, then run `systemctl --user enable --now kreo-hub.service`.
 
 The Quickshell device picker uses the same exact-device pin, so the routing controller does not undo its selection.
 External outputs, including DAC and HDMI, use a 100% volume limit.

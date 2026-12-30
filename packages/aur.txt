@@ -55,3 +55,5 @@ vesktop-bin
 visual-studio-code-bin
 zapzap
 zoom
+# kreo-hub-linux: not on the AUR yet. Build it with makepkg -si from
+# packaging/aur/kreo-hub-linux in https://github.com/upayanmazumder/kreo-hub-linux.
