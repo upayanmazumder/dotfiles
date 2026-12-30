@@ -156,8 +156,23 @@ static BOOL select_preset(HWND root, int y, int index, DWORD_PTR expected_count)
     for (int i = 0; i < index; ++i)
         if (!item || !send(tree, TVM_GETNEXTITEM, TVGN_NEXT, item, &item))
             return FALSE;
-    return item && send(tree, TVM_SELECTITEM, TVGN_CARET, item, NULL) &&
-        send(tree, TVM_GETNEXTITEM, TVGN_CARET, 0, &selected) && selected == item;
+    if (!item || !send(tree, TVM_SELECTITEM, TVGN_CARET, item, NULL) ||
+        !send(tree, TVM_GETNEXTITEM, TVGN_CARET, 0, &selected) || selected != item)
+        return FALSE;
+    /* The Light effect page only previews a selection. Its save button
+     * sends the effect to the keyboard. The music page applies at once. */
+    if (expected_count != 17) return TRUE;
+    HWND save = NULL;
+    for (int attempt = 0; !save && attempt < 20; ++attempt) {
+        save = control(root, "Button", 1126, 501, 19, 19, 0);
+        if (!save) Sleep(50);
+    }
+    /* The save writes to the keyboard before it returns. Over 2.4 GHz this
+     * takes longer than the usual one second message timeout. */
+    DWORD_PTR ignored;
+    return save && SendMessageTimeoutA(GetParent(save), WM_COMMAND,
+        MAKEWPARAM(GetDlgCtrlID(save), BN_CLICKED), (LPARAM)save,
+        SMTO_ABORTIFHUNG | SMTO_BLOCK, 8000, &ignored);
 }
 
 static BOOL toggle_audio(HWND root)
