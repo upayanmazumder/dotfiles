@@ -16,6 +16,15 @@ ContentPage {
     // True while the user has edited a control and not applied it yet.
     property bool dirty: false
     property string mode: ""
+    // Index of the music effect that the Hub read from the keyboard, or -1.
+    property int musicEffect: -1
+    readonly property var musicEffects: [
+        Translation.tr("Audio dance - soft"), Translation.tr("Dazzling - rock"),
+        Translation.tr("Clouds rise and snow fly - routine"), Translation.tr("Light Field Change - voice"),
+        Translation.tr("The gurgling stream - regular"), Translation.tr("Blooming - passion"),
+        Translation.tr("Pearl falling jade plate - rock"), Translation.tr("Clouds follow the moon - passion"),
+        Translation.tr("Mountains and Flowing Waters - regular"), Translation.tr("Raining like silk - regular")
+    ]
     property string status: ""
 
     function run(args) {
@@ -34,7 +43,7 @@ ContentPage {
                     const saved = JSON.parse(text);
                     root.mode = saved.mode;
                     lighting.currentIndex = saved.lighting;
-                    audio.currentIndex = saved.audio + 1;
+                    root.musicEffect = saved.audio;
                     gain.value = saved.gain;
                     smoothness.value = saved.smoothness;
                 } catch (error) {
@@ -110,20 +119,19 @@ ContentPage {
         icon: "music_note"
         title: Translation.tr("Music lighting")
 
-        ComboBox {
-            id: audio
+        StyledText {
             Layout.fillWidth: true
-            Accessible.name: Translation.tr("Music effect")
-            onActivated: root.dirty = true
+            wrapMode: Text.WordWrap
+            text: (root.musicEffect >= 0 && root.musicEffect < root.musicEffects.length
+                ? Translation.tr("Music effect stored in the keyboard: %1").arg(root.musicEffects[root.musicEffect])
+                : Translation.tr("The keyboard plays the music effect stored in it."))
+                + "\n" + Translation.tr("Change the effect with the mouse in the Hub. The Hub cannot store a music effect any other way.")
+        }
+
+        Button {
+            text: Translation.tr("Change music effect in the Hub")
             enabled: !root.busy
-            model: [
-                Translation.tr("Current Hub effect"), Translation.tr("Audio dance - soft"),
-                Translation.tr("Dazzling - rock"), Translation.tr("Clouds rise and snow fly - routine"),
-                Translation.tr("Light Field Change - voice"), Translation.tr("The gurgling stream - regular"),
-                Translation.tr("Blooming - passion"), Translation.tr("Pearl falling jade plate - rock"),
-                Translation.tr("Clouds follow the moon - passion"), Translation.tr("Mountains and Flowing Waters - regular"),
-                Translation.tr("Raining like silk - regular")
-            ]
+            onClicked: root.run(["open", "audio"])
         }
 
         RowLayout {
@@ -164,7 +172,7 @@ ContentPage {
         Button {
             text: Translation.tr("Apply music effect")
             enabled: !root.busy
-            onClicked: root.run(["audio", String(audio.currentIndex - 1), String(gain.value), String(smoothness.value)])
+            onClicked: root.run(["audio", "-1", String(gain.value), String(smoothness.value)])
         }
     }
 

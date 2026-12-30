@@ -1,10 +1,3 @@
-# Local modifications to the dots-hyprland ii Quickshell config.
-# Baseline: upstream main commit cb1c428b.
-# Selected pctrade widgets: 7538c66f2597959733c26a4ccccac1ebe6b4f56e.
-# Nothing Liquid shell material: c1c730608a55129ce07e407d365f3675d8d1f009.
-# Regenerate: see docs/config-management.md, End-4 base.
-# Apply from ~/.config/quickshell/ii: git apply --binary /path/to/quickshell-ii-local.patch
-
 diff --git a/GlobalStates.qml b/GlobalStates.qml
 index bfb531e..508c5fd 100644
 --- a/GlobalStates.qml
@@ -5353,10 +5346,10 @@ index de544ed..5420c8f 100644
          }
 diff --git a/modules/settings/KreoConfig.qml b/modules/settings/KreoConfig.qml
 new file mode 100644
-index 0000000..ff5a50b
+index 0000000..f2bd7b1
 --- /dev/null
 +++ b/modules/settings/KreoConfig.qml
-@@ -0,0 +1,211 @@
+@@ -0,0 +1,219 @@
 +import QtQuick
 +import QtQuick.Controls
 +import QtQuick.Layouts
@@ -5375,6 +5368,15 @@ index 0000000..ff5a50b
 +    // True while the user has edited a control and not applied it yet.
 +    property bool dirty: false
 +    property string mode: ""
++    // Index of the music effect that the Hub read from the keyboard, or -1.
++    property int musicEffect: -1
++    readonly property var musicEffects: [
++        Translation.tr("Audio dance - soft"), Translation.tr("Dazzling - rock"),
++        Translation.tr("Clouds rise and snow fly - routine"), Translation.tr("Light Field Change - voice"),
++        Translation.tr("The gurgling stream - regular"), Translation.tr("Blooming - passion"),
++        Translation.tr("Pearl falling jade plate - rock"), Translation.tr("Clouds follow the moon - passion"),
++        Translation.tr("Mountains and Flowing Waters - regular"), Translation.tr("Raining like silk - regular")
++    ]
 +    property string status: ""
 +
 +    function run(args) {
@@ -5393,7 +5395,7 @@ index 0000000..ff5a50b
 +                    const saved = JSON.parse(text);
 +                    root.mode = saved.mode;
 +                    lighting.currentIndex = saved.lighting;
-+                    audio.currentIndex = saved.audio + 1;
++                    root.musicEffect = saved.audio;
 +                    gain.value = saved.gain;
 +                    smoothness.value = saved.smoothness;
 +                } catch (error) {
@@ -5469,20 +5471,19 @@ index 0000000..ff5a50b
 +        icon: "music_note"
 +        title: Translation.tr("Music lighting")
 +
-+        ComboBox {
-+            id: audio
++        StyledText {
 +            Layout.fillWidth: true
-+            Accessible.name: Translation.tr("Music effect")
-+            onActivated: root.dirty = true
++            wrapMode: Text.WordWrap
++            text: (root.musicEffect >= 0 && root.musicEffect < root.musicEffects.length
++                ? Translation.tr("Music effect stored in the keyboard: %1").arg(root.musicEffects[root.musicEffect])
++                : Translation.tr("The keyboard plays the music effect stored in it."))
++                + "\n" + Translation.tr("Change the effect with the mouse in the Hub. The Hub cannot store a music effect any other way.")
++        }
++
++        Button {
++            text: Translation.tr("Change music effect in the Hub")
 +            enabled: !root.busy
-+            model: [
-+                Translation.tr("Current Hub effect"), Translation.tr("Audio dance - soft"),
-+                Translation.tr("Dazzling - rock"), Translation.tr("Clouds rise and snow fly - routine"),
-+                Translation.tr("Light Field Change - voice"), Translation.tr("The gurgling stream - regular"),
-+                Translation.tr("Blooming - passion"), Translation.tr("Pearl falling jade plate - rock"),
-+                Translation.tr("Clouds follow the moon - passion"), Translation.tr("Mountains and Flowing Waters - regular"),
-+                Translation.tr("Raining like silk - regular")
-+            ]
++            onClicked: root.run(["open", "audio"])
 +        }
 +
 +        RowLayout {
@@ -5523,7 +5524,7 @@ index 0000000..ff5a50b
 +        Button {
 +            text: Translation.tr("Apply music effect")
 +            enabled: !root.busy
-+            onClicked: root.run(["audio", String(audio.currentIndex - 1), String(gain.value), String(smoothness.value)])
++            onClicked: root.run(["audio", "-1", String(gain.value), String(smoothness.value)])
 +        }
 +    }
 +
@@ -7432,6 +7433,129 @@ index 0000000..044ae4f
 +        exit 2
 +        ;;
 +esac
+diff --git a/scripts/screenshare/warmup.py b/scripts/screenshare/warmup.py
+new file mode 100755
+index 0000000..a47c200
+--- /dev/null
++++ b/scripts/screenshare/warmup.py
+@@ -0,0 +1,117 @@
++#!/usr/bin/env python3
++"""Open a short WayVNC session and force the power event capture waits for.
++
++WayVNC 0.10 only fills capture buffers after it receives a
++zwlr_output_power_v1 event. Hyprland emits that event only on a real DPMS
++change, and WayVNC listens for it after a client starts the capture path.
++This helper connects with the credentials in the WayVNC config, cycles DPMS,
++then exits. WayVNC drops the helper client during the cycle and serves live
++frames to every client that connects afterwards.
++
++Usage: warmup.py <host> <port>
++"""
++
++import os
++import socket
++import ssl
++import struct
++import subprocess
++import sys
++import time
++
++CONFIG = os.environ.get("WAYVNC_CONFIG") or os.path.expanduser("~/.config/wayvnc/config")
++TIMEOUT = 15
++
++
++def read_config(path):
++    values = {}
++    with open(path, encoding="utf-8") as handle:
++        for line in handle:
++            line = line.strip()
++            if not line or line.startswith("#") or "=" not in line:
++                continue
++            key, value = line.split("=", 1)
++            values[key.strip()] = value.strip()
++    return values
++
++
++def recv_exact(sock, size):
++    data = b""
++    while len(data) < size:
++        chunk = sock.recv(size - len(data))
++        if not chunk:
++            raise OSError("connection closed")
++        data += chunk
++    return data
++
++
++def connect(host, port, username, password):
++    raw = socket.create_connection((host, port), timeout=TIMEOUT)
++    recv_exact(raw, 12)
++    raw.sendall(b"RFB 003.008\n")
++    count = recv_exact(raw, 1)[0]
++    types = recv_exact(raw, count)
++    if 19 not in types:
++        raise OSError("server does not offer VeNCrypt")
++    raw.sendall(bytes([19]))
++    recv_exact(raw, 2)
++    raw.sendall(bytes([0, 2]))
++    recv_exact(raw, 1)
++    subtypes = recv_exact(raw, 1)[0]
++    offered = [struct.unpack(">I", recv_exact(raw, 4))[0] for _ in range(subtypes)]
++    raw.sendall(struct.pack(">I", offered[0]))
++    if recv_exact(raw, 1)[0] != 1:
++        raise OSError("server rejected the VeNCrypt subtype")
++
++    context = ssl.SSLContext(ssl.PROTOCOL_TLS_CLIENT)
++    context.check_hostname = False
++    context.verify_mode = ssl.CERT_NONE
++    tls = context.wrap_socket(raw, server_hostname=host)
++    user = username.encode()
++    secret = password.encode()
++    tls.sendall(struct.pack(">II", len(user), len(secret)) + user + secret)
++    if struct.unpack(">I", recv_exact(tls, 4))[0] != 0:
++        raise OSError("authentication failed")
++    tls.sendall(bytes([0]))
++    recv_exact(tls, 4)
++    recv_exact(tls, 16)
++    name_length = struct.unpack(">I", recv_exact(tls, 4))[0]
++    recv_exact(tls, name_length)
++    return tls
++
++
++def cycle_power():
++    for action in ("off", "on"):
++        subprocess.run(
++            ["hyprctl", "dispatch", "dpms", action],
++            capture_output=True,
++            check=False,
++        )
++        time.sleep(0.4)
++
++
++def main():
++    if len(sys.argv) != 3:
++        print(__doc__.strip(), file=sys.stderr)
++        return 2
++    host, port = sys.argv[1], int(sys.argv[2])
++    config = read_config(CONFIG)
++    if not config.get("password"):
++        print("warmup: no password in WayVNC config", file=sys.stderr)
++        return 1
++    try:
++        session = connect(host, port, config.get("username", ""), config["password"])
++    except (OSError, ssl.SSLError) as error:
++        print(f"warmup: {error}", file=sys.stderr)
++        return 1
++    cycle_power()
++    time.sleep(0.4)
++    try:
++        session.close()
++    except OSError:
++        pass
++    return 0
++
++
++if __name__ == "__main__":
++    sys.exit(main())
 diff --git a/services/Audio.qml b/services/Audio.qml
 index 68ebc3a..71608a1 100644
 --- a/services/Audio.qml

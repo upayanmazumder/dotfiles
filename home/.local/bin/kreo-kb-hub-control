@@ -104,7 +104,8 @@ apply_effect() {
             fi
             ;;
         audio)
-            if [[ $audio != -1 ]]; then ctl preset audio "$audio"; fi
+            # The keyboard plays the music effect stored in it. Only a mouse
+            # click in the Hub stores one, so the controller never selects it.
             ctl tune "$gain" "$smoothness"
             if ! capture_present; then
                 # A lost stream can leave the Hub switch on. Cycle it if needed.
@@ -122,40 +123,47 @@ apply_effect() {
 
 if [[ ${1:-} == run ]]; then
     shift
-    "$@" &
-    hub=$!
-    trap 'kill "$hub" 2>/dev/null || true' EXIT
+    hub=
+    trap 'if [[ -n $hub ]]; then kill "$hub" 2>/dev/null || true; fi' EXIT
     trap 'exit 143' TERM INT
-    # Exit status 3: no keyboard yet. The Hub stays hidden until one connects.
-    connected=1
-    "$0" tray || { status=$?; (( status == 3 )) || exit "$status"; connected=0; }
-    systemd-notify --ready
+    notified=0
+    # The Hub quits on its X button when it does not keep the tray setting.
+    # Start it again at once, hidden in the tray, with the saved mode.
+    while true; do
+        "$@" &
+        hub=$!
+        # Exit status 3: no keyboard yet. The Hub stays hidden until one connects.
+        connected=1
+        "$0" tray || { status=$?; (( status == 3 )) || exit "$status"; connected=0; }
+        if (( ! notified )); then systemd-notify --ready; notified=1; fi
 
-    misses=0
-    while kill -0 "$hub" 2>/dev/null; do
-        if (( ! connected )); then
-            printf 'Waiting for the Kreo keyboard.\n' >&2
-            "$0" wait-device || break
-            "$0" resume
-            connected=1 misses=0
-            continue
-        fi
-        sleep 3
-        if ! kill -0 "$hub" 2>/dev/null; then break; fi
-        "$0" observe || true
-        if [[ -f "$settings" ]]; then read -r mode _ < "$settings"; else mode=audio; fi
-        if [[ $mode != audio ]] || capture_present; then
-            misses=0
-        elif [[ $("$0" status) != ready ]]; then
-            # The Hub stops capture while the keyboard is off or asleep.
-            connected=0
-        elif (( ++misses == 3 )); then
-            printf 'Kreo KB Hub lost playback capture. Restarting the Hub.\n' >&2
-            exit 1
-        fi
+        misses=0
+        while kill -0 "$hub" 2>/dev/null; do
+            if (( ! connected )); then
+                printf 'Waiting for the Kreo keyboard.\n' >&2
+                "$0" wait-device || break
+                "$0" resume
+                connected=1 misses=0
+                continue
+            fi
+            sleep 3
+            if ! kill -0 "$hub" 2>/dev/null; then break; fi
+            "$0" observe || true
+            if [[ -f "$settings" ]]; then read -r mode _ < "$settings"; else mode=audio; fi
+            if [[ $mode != audio ]] || capture_present; then
+                misses=0
+            elif [[ $("$0" status) != ready ]]; then
+                # The Hub stops capture while the keyboard is off or asleep.
+                connected=0
+            elif (( ++misses == 3 )); then
+                printf 'Kreo KB Hub lost playback capture. Restarting the Hub.\n' >&2
+                exit 1
+            fi
+        done
+        wait "$hub" || true
+        printf 'Kreo KB Hub closed. Restarting it.\n' >&2
+        sleep 1
     done
-    wait "$hub"
-    exit
 fi
 
 if [[ ${1:-} == show && $# == 1 ]]; then
@@ -248,7 +256,9 @@ case "${1:-}:$#" in
         ;;
     audio:4)
         [[ $2 =~ ^(-1|[0-9])$ && $3 =~ ^([5-9]|1[0-9]|20)$ && $4 =~ ^([1-9]|1[0-2])$ ]] || exit 2
-        audio=$2 gain=$3 smoothness=$4
+        # The music effect argument is kept for old callers and ignored. The
+        # saved effect follows the one that the Hub reads from the keyboard.
+        gain=$3 smoothness=$4
         apply_effect audio
         mode=audio
         save_settings
