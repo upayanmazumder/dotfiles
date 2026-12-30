@@ -70,7 +70,9 @@ observe() {
     mv -f "$observed.new" "$observed"
     [[ -z $baseline && $prev_a != -2 ]] || return 0
 
-    if [[ $cap == on && $prev_cap == off && $mode != audio ]]; then
+    # Active capture means the Hub music switch is on. This also covers a Hub
+    # that restored its own music switch at startup, when no transition shows.
+    if [[ $cap == on && $mode != audio ]]; then
         mode=audio dirty=1
     elif [[ $cap == off && $prev_cap == on && $mode == audio ]] && (( now - changed_at > 15 )); then
         # The sink did not change, so the capture did not get lost. The user
