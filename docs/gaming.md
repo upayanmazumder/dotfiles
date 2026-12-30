@@ -54,7 +54,8 @@ Trespasser supplies its ID through its launcher.
 The wrapper validates and restores only the graphics fields listed in the reviewed preset.
 It then starts the existing GameMode and MangoHud chain.
 It does not add gamescope, another FSR pass, or another frame limiter.
-CS2 retains its Wayland backend and fullscreen arguments.
+CS2 is the exception. Its launch options run the wrapper inside gamescope with the X11 backend.
+The Steam overlay takes no input on native Wayland.
 
 The recovery tool validates every affected file before writing any changes.
 It rejects active games, ambiguous paths, final-file symlinks, and paths outside the home directory.

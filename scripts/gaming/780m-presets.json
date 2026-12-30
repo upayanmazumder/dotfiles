@@ -10,6 +10,7 @@
       "settings": {
         "setting.defaultres": "1680",
         "setting.defaultresheight": "1050",
+        "setting.videocfg_fsr_detail": "0",
         "setting.refreshrate_numerator": "120000",
         "setting.refreshrate_denominator": "1000",
         "setting.fullscreen": "1",
