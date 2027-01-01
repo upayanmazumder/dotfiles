@@ -227,7 +227,7 @@ Variants {
             Rectangle {
                 anchors.fill: parent
                 color: "black"
-                opacity: GlobalStates.screenLocked ? 0.6 : 0
+                opacity: GlobalStates.screenLocked ? 0.85 : 0
                 visible: opacity > 0
                 Behavior on opacity {
                     NumberAnimation { duration: 400; easing.type: Easing.OutCubic }
